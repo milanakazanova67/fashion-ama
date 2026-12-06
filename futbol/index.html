@@ -1,0 +1,1149 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="ФутболМир — карточки футболистов, паки, 3D-матчи, мини-игры и рейтинг дня">
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>ФутболМир</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&family=Exo+2:ital,wght@0,500;0,700;0,800;0,900;1,800&display=swap">
+<style>
+/* Layout: игровое приложение — ночной стадион с неоновыми прожекторами, карточки как в Ultimate Team, у каждого раздела свой цвет */
+:root{
+  --bg:#070a24; --bg2:#0d1340; --panel:#131a52; --panel2:#1b2468; --line:#2b3a8f;
+  --fg:#ffffff; --muted:#a9b4ec; --blue:#2e7bff; --cyan:#22e4ff; --pink:#ff2e93; --gold:#ffc83d; --lime:#9dff3a; --orange:#ff7a1a; --purple:#8b3dff;
+  --good:#2bf08a; --bad:#ff4b6e;
+  --display:"Russo One","Arial Black",system-ui,sans-serif;
+  --body:"Exo 2",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--fg)}
+body{font-family:var(--body);font-size:15px;line-height:1.45;min-height:100vh;overflow-x:hidden;
+ background:radial-gradient(900px 500px at 10% -10%,#2e7bff55,transparent 60%),radial-gradient(800px 500px at 100% 0%,#ff2e9340,transparent 60%),radial-gradient(900px 600px at 50% 110%,#22e4ff22,transparent 60%),var(--bg);background-attachment:fixed}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px 120px}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance;letter-spacing:.5px}
+h1{font-size:clamp(30px,7vw,54px);line-height:1}
+h2{font-size:clamp(22px,4.5vw,28px)}
+h3{font-size:18px}
+.muted{color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+.grad{background:linear-gradient(90deg,var(--gold),var(--pink),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;display:flex;align-items:center;gap:10px;padding-block:10px;background:linear-gradient(var(--bg) 70%,transparent)}
+.logo{font-family:var(--display);font-size:21px;display:flex;align-items:center;gap:8px;margin-right:auto;background:none;border:0;padding:0}
+.logo .b{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#cfd6ff 60%,#8c97d8);position:relative;box-shadow:0 0 18px #22e4ff88;animation:spin 8s linear infinite}
+.logo .b::after{content:"";position:absolute;inset:9px;background:#0b0f2e;clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.logo span{background:linear-gradient(90deg,#fff,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.chipx{display:flex;align-items:center;gap:7px;background:#0009;border:2px solid var(--line);border-radius:999px;padding:4px 12px 4px 5px;font-weight:900}
+.coin{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,var(--gold) 45%,#c27b00);display:grid;place-items:center;color:#7a4700;font-size:13px;font-weight:900;box-shadow:0 0 10px #ffc83d88;flex:none}
+.lvl{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--pink),var(--purple));display:grid;place-items:center;font-family:var(--display);font-size:13px;flex:none}
+.xpbar{width:54px;height:7px;border-radius:9px;background:#ffffff22;overflow:hidden}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--lime),var(--cyan))}
+.mute{width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:#0009;display:grid;place-items:center;flex:none}
+.mute svg{width:18px;height:18px}
+.coins.bump{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.25);border-color:var(--gold)}}
+@media (max-width:480px){.xpbar{display:none}.logo span{display:none}}
+
+/* nav */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;padding-bottom:max(8px,env(safe-area-inset-bottom,0px));padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px));pointer-events:none}
+nav.tabs .in{pointer-events:auto;max-width:620px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:#0b1040ee;backdrop-filter:blur(12px);border:2px solid var(--line);border-radius:24px;padding:6px;box-shadow:0 10px 40px #000a}
+nav.tabs button{background:none;border:0;border-radius:18px;padding:7px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:800;color:var(--muted)}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button.on{color:#fff;background:var(--tc);box-shadow:0 0 20px var(--tc)}
+
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tile{position:relative;overflow:hidden;border:0;border-radius:22px;padding:16px;min-height:132px;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;background:var(--g);box-shadow:0 8px 0 #0006,0 0 0 2px #ffffff22 inset;transition:transform .15s}
+.tile:hover{transform:translateY(-3px) rotate(-.5deg)}
+.tile:active{transform:translateY(2px);box-shadow:0 3px 0 #0006}
+.tile b{font-family:var(--display);font-weight:400;font-size:19px;line-height:1.1;position:relative;text-shadow:0 2px 0 #0004}
+.tile small{font-weight:700;opacity:.9;position:relative;font-size:12px}
+.tile svg.ic{position:absolute;right:-8px;top:-8px;width:92px;height:92px;opacity:.95;filter:drop-shadow(0 6px 0 #0003)}
+.tile .badge{position:absolute;left:12px;top:12px;background:#fff;color:#111;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:900}
+.g-search{--g:linear-gradient(135deg,#2e7bff,#22e4ff)}
+.g-club{--g:linear-gradient(135deg,#8b3dff,#ff2e93)}
+.g-match{--g:linear-gradient(135deg,#00b35c,#9dff3a)}
+.g-pack{--g:linear-gradient(135deg,#ff7a1a,#ffc83d)}
+.g-mini{--g:linear-gradient(135deg,#ff2e93,#ff7a1a)}
+.g-stock{--g:linear-gradient(135deg,#0aa37f,#22e4ff)}
+.g-rate{--g:linear-gradient(135deg,#ffc83d,#ff2e93)}
+.g-fav{--g:linear-gradient(135deg,#ff4b6e,#8b3dff)}
+.g-market{--g:linear-gradient(135deg,#2e7bff,#8b3dff)}
+
+.section{margin-top:26px;display:grid;gap:14px}
+.shead{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.tag{display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:8px;background:var(--tc,var(--pink));color:#fff;width:max-content}
+
+/* hero */
+.hero{position:relative;overflow:hidden;border-radius:28px;padding:22px;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;
+ background:linear-gradient(120deg,#1b2a8a,#5b1fa8 55%,#c4176b);box-shadow:0 0 0 2px #ffffff22 inset,0 20px 60px #0008;margin-top:6px}
+.hero::before{content:"";position:absolute;inset:-50%;background:conic-gradient(from 0deg,transparent 0 20deg,#ffffff14 20deg 30deg,transparent 30deg 60deg,#ffffff10 60deg 70deg,transparent 70deg);animation:spin 30s linear infinite}
+.hero>*{position:relative;min-width:0}
+.hero p{margin:6px 0 14px;font-weight:700;max-width:40ch}
+@media (max-width:620px){.hero{grid-template-columns:1fr;justify-items:center;text-align:center}.hero .row{justify-content:center}}
+
+.btn{border:0;border-radius:14px;padding:12px 18px;font-weight:900;font-size:15px;background:linear-gradient(180deg,#ffe07a,var(--gold));color:#3a2400;box-shadow:0 5px 0 #b37a00;transition:transform .1s;text-transform:uppercase;letter-spacing:.03em}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b37a00}
+.btn.blue{background:linear-gradient(180deg,#5aa0ff,var(--blue));color:#fff;box-shadow:0 5px 0 #1546a8}
+.btn.green{background:linear-gradient(180deg,#5dff9e,#00c46a);color:#00361c;box-shadow:0 5px 0 #007a40}
+.btn.pink{background:linear-gradient(180deg,#ff6bb3,var(--pink));color:#fff;box-shadow:0 5px 0 #a3105a}
+.btn.dark{background:var(--panel2);color:#fff;box-shadow:0 5px 0 #070a24;border:2px solid var(--line)}
+.btn.sm{padding:8px 12px;font-size:13px}
+.btn:disabled{filter:grayscale(1);opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.back{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:8px 14px;font-weight:900}
+
+/* search */
+.searchbox{display:flex;align-items:center;gap:10px;background:#fff;color:#111;border-radius:20px;padding:4px 6px 4px 16px;box-shadow:0 6px 0 #0006,0 0 30px #2e7bff66}
+.searchbox input{flex:1;min-width:0;background:none;border:0;color:#111;font:800 18px var(--body);padding:13px 0;outline:none}
+.searchbox input::placeholder{color:#7a7f9c}
+.searchbox svg{width:22px;height:22px;color:var(--blue);flex:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--panel2);border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:800}
+.chip.on{background:var(--cyan);border-color:var(--cyan);color:#04122b}
+
+/* FUT card */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px 12px}
+.cardw{position:relative;filter:drop-shadow(0 8px 14px #0009);transition:transform .2s}
+.cardw:hover{transform:translateY(-4px) scale(1.02)}
+.fut{position:relative;aspect-ratio:.72;width:100%;border:0;padding:0;text-align:center;overflow:hidden;color:var(--tx);background:var(--cg);
+ clip-path:polygon(14% 0,86% 0,100% 7%,100% 88%,82% 96%,50% 100%,18% 96%,0 88%,0 7%);display:block}
+.fut::before{content:"";position:absolute;inset:4%;clip-path:inherit;border:1.5px solid var(--edge);pointer-events:none}
+.fut::after{content:"";position:absolute;top:-20%;left:-60%;width:40%;height:140%;background:linear-gradient(90deg,transparent,#ffffff66,transparent);transform:rotate(20deg);animation:shine 4s ease-in-out infinite;pointer-events:none}
+@keyframes shine{0%,60%{left:-60%}100%{left:130%}}
+.fut .r{position:absolute;left:11%;top:8%;font-family:var(--display);font-size:clamp(20px,9cqw,40px);line-height:1;z-index:2}
+.fut{container-type:inline-size}
+.fut .r{font-size:17cqw}
+.fut .ps{position:absolute;left:11%;top:25%;font-weight:900;font-size:7.5cqw;z-index:2;width:17cqw;text-align:center}
+.fut .fl{position:absolute;left:11%;top:35%;width:17cqw;z-index:2}
+.fut .fl svg{width:100%;display:block;border-radius:2px;box-shadow:0 1px 3px #0006}
+.fut .cr{position:absolute;left:12%;top:46%;width:15cqw;height:17cqw;z-index:2}
+.fut .img{position:absolute;right:4%;top:6%;width:68%;aspect-ratio:1;z-index:1}
+.fut .img svg,.fut .img img{width:100%;height:100%;display:block}
+.fut .img img{object-fit:cover;border-radius:50% 50% 14% 14%;-webkit-mask-image:linear-gradient(#000 75%,transparent);mask-image:linear-gradient(#000 75%,transparent)}
+.fut .nm{position:absolute;left:6%;right:6%;top:62%;font-family:var(--display);font-size:9.5cqw;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase;border-bottom:1.5px solid var(--edge);padding-bottom:2%}
+.fut .st{position:absolute;left:12%;right:12%;top:73%;display:grid;grid-template-columns:repeat(3,1fr);gap:1% 6%;font-size:6.6cqw;line-height:1.25}
+.fut .st span{display:flex;justify-content:space-between;gap:4%}
+.fut .st b{font-weight:900}
+.fut .sal{position:absolute;left:0;right:0;bottom:6%;font-size:6.2cqw;font-weight:900;opacity:.85}
+.t-bronze{--cg:linear-gradient(160deg,#f0b27a,#b56b33 55%,#7a421c);--tx:#3a1d06;--edge:#ffffff66}
+.t-silver{--cg:linear-gradient(160deg,#ffffff,#c4cfdc 50%,#7f8ea3);--tx:#1f2733;--edge:#ffffff99}
+.t-gold{--cg:linear-gradient(160deg,#fff4b8,#f3c74f 45%,#b98213);--tx:#3b2a00;--edge:#fff6c9aa}
+.t-star{--cg:linear-gradient(160deg,#2b0f73,#6a1fd1 50%,#130739);--tx:#ffe27a;--edge:#ffe27a88}
+.t-star .nm,.t-star .st{color:#fff}
+.t-icon{--cg:linear-gradient(130deg,#ffe27a,#ff7ac8,#7ad8ff,#b3ff7a,#ffe27a);--tx:#2a0040;--edge:#ffffffcc;background-size:300% 300%;animation:holo 5s linear infinite}
+@keyframes holo{to{background-position:300% 0}}
+.cardw .heart{position:absolute;right:2%;top:2%;z-index:5;width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:#0b0f2ecc;display:grid;place-items:center}
+.heart svg{width:17px;height:17px}
+.heart.on{background:var(--bad);border-color:#fff}
+.heart.on svg{fill:#fff}
+.cardw .under{margin-top:6px;display:flex;justify-content:center}
+
+/* player page */
+.pp{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:22px;align-items:start;margin-top:14px}
+@media (max-width:760px){.pp{grid-template-columns:1fr}}
+.bigcard{max-width:340px;width:100%;margin:0 auto;perspective:900px}
+.bigcard .cardw{transform-style:preserve-3d;transition:transform .1s}
+.bigcard .cardw:hover{transform:none}
+.flipnote{display:flex;justify-content:center;margin-top:14px}
+.arrowbtn{width:70px;height:70px;border-radius:50%;border:0;background:linear-gradient(180deg,#5dff9e,#00c46a);box-shadow:0 6px 0 #007a40,0 0 30px #2bf08a88;display:grid;place-items:center;animation:nudge 1.4s ease-in-out infinite}
+.arrowbtn svg{width:32px;height:32px;color:#00361c}
+@keyframes nudge{50%{transform:translateX(7px)}}
+.info{background:linear-gradient(180deg,var(--panel2),var(--panel));border:2px solid var(--line);border-radius:26px;padding:20px;display:grid;gap:18px}
+.salary{border-radius:20px;padding:16px 18px;background:linear-gradient(120deg,#ffe07a,var(--gold) 50%,#ff9d1a);color:#3a2400;box-shadow:0 0 40px #ffc83d55}
+.salary .v{font-family:var(--display);font-size:clamp(28px,6vw,42px);line-height:1.05}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.fact{border-radius:16px;padding:12px;background:#0007;border:2px solid var(--line)}
+.fact small{display:block;font-weight:800;color:var(--muted);text-transform:uppercase;font-size:11px;letter-spacing:.08em}
+.fact b{font-family:var(--display);font-weight:400;font-size:22px}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:52px 1fr 34px;gap:10px;align-items:center;font-weight:900}
+.bar .tr{height:12px;background:#ffffff18;border-radius:9px;overflow:hidden}
+.bar .tr i{display:block;height:100%;border-radius:9px;animation:grow .9s ease-out both}
+@keyframes grow{from{width:0!important}}
+.legend{border-radius:18px;padding:14px 16px;font-weight:900;background:linear-gradient(120deg,#ffe27a,#ff7ac8,#7ad8ff);background-size:200% 200%;animation:holo 6s linear infinite;color:#2a0040}
+.mt{display:grid;gap:8px}
+.mrow{display:grid;grid-template-columns:auto auto 1fr auto auto;gap:10px;align-items:center;background:#0007;border-radius:14px;padding:9px 12px;font-weight:800}
+.mrow .d{color:var(--muted);font-size:12px;font-weight:700;width:50px}
+.res{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;font-weight:900;color:#04122b}
+.res.W{background:var(--good)}.res.D{background:#c7d0f0}.res.L{background:var(--bad);color:#fff}
+.mrow .op{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow .sc{font-family:var(--display);font-weight:400;font-size:17px}
+.mrow .mk{background:var(--blue);border-radius:8px;padding:2px 7px;font-size:13px}
+.clublink{display:flex;align-items:center;gap:12px;border:0;border-radius:18px;padding:10px 14px;text-align:left;background:var(--cg2);color:#fff;box-shadow:0 5px 0 #0006;font-weight:900}
+.clublink small{display:block;font-weight:700;opacity:.85}
+
+/* crest & flag */
+.crest{display:inline-block;flex:none}
+.crest svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 2px #0006)}
+
+/* club page */
+.clubban{position:relative;overflow:hidden;border-radius:28px;padding:24px;display:flex;gap:20px;align-items:center;flex-wrap:wrap;background:linear-gradient(120deg,var(--c1),var(--c2));box-shadow:0 20px 60px #0008}
+.clubban::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,#ffffff14 0 18px,transparent 18px 46px),linear-gradient(90deg,#000b,#0003)}
+.clubban>*{position:relative}
+.trophies{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.trophy{border-radius:20px;padding:14px;text-align:center;background:linear-gradient(180deg,#2a2370,#151a52);border:2px solid #ffc83d55;display:grid;justify-items:center;gap:4px}
+.trophy svg{width:54px;height:54px;filter:drop-shadow(0 0 12px #ffc83d88)}
+.trophy b{font-family:var(--display);font-weight:400;font-size:26px;color:var(--gold)}
+.trophy span{font-weight:800;font-size:13px}
+
+/* game */
+.gtabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.gtabs button{flex:none;border:0;border-radius:14px;padding:9px 14px;font-weight:900;font-size:14px;background:var(--panel);color:var(--muted);border:2px solid var(--line)}
+.gtabs button.on{background:var(--g);color:#fff;border-color:transparent;box-shadow:0 4px 0 #0006}
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:2px solid var(--line);border-radius:26px;padding:18px;display:grid;gap:14px}
+.pitch{position:relative;width:100%;max-width:460px;aspect-ratio:68/90;margin:0 auto;border-radius:20px;overflow:hidden;box-shadow:0 0 0 4px #ffffff33,0 20px 50px #0008;
+ background:repeating-linear-gradient(180deg,#22a35a 0 10%,#1d9150 10% 20%)}
+.pitch .ln{position:absolute;border:2.5px solid #ffffffaa}
+.slot{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:1px;background:none;border:0;width:78px;padding:0}
+.slot .o{width:52px;height:52px;border-radius:50%;background:#0009;border:3px dashed #fff;display:grid;place-items:center;font-weight:900;font-size:12px;overflow:hidden;position:relative}
+.slot.f .o{border-style:solid;border-color:var(--gold);background:var(--panel)}
+.slot .o svg,.slot .o img{width:118%;height:118%;margin-top:12%;object-fit:cover}
+.slot .rr{position:absolute;margin-top:36px;margin-left:38px;background:var(--gold);color:#3a2400;border-radius:7px;font-size:11px;font-weight:900;padding:0 4px}
+.slot span{font-size:11px;font-weight:900;color:#fff;text-shadow:0 1px 3px #000;background:#000a;border-radius:6px;padding:0 5px;max-width:78px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ovrbig{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.ovrbig .o{font-family:var(--display);font-size:38px;line-height:1;background:linear-gradient(180deg,#ffe07a,var(--gold));color:#3a2400;border-radius:16px;padding:8px 14px;box-shadow:0 5px 0 #b37a00}
+.modal{position:fixed;inset:0;z-index:60;background:#03051acc;backdrop-filter:blur(6px);display:grid;place-items:end center;padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+.sheet{background:linear-gradient(180deg,var(--panel2),var(--bg2));border:2px solid var(--line);border-radius:26px;width:min(640px,100%);max-height:86vh;display:grid;grid-template-rows:auto auto 1fr;gap:12px;padding:16px}
+.sheet .cards{overflow:auto;min-height:0;padding:4px;grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center}
+.vs .t{display:grid;justify-items:center;gap:6px;font-weight:900;min-width:0}
+.vs .t b{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vs .x{font-family:var(--display);font-size:42px;background:linear-gradient(180deg,var(--gold),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.oppgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.oppgrid button{background:#0006;border:2px solid var(--line);border-radius:16px;padding:8px 4px;display:grid;justify-items:center;gap:4px;font-size:11px;font-weight:800;line-height:1.1}
+.oppgrid button.on{border-color:var(--gold);background:#ffc83d22;box-shadow:0 0 18px #ffc83d55}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.scoreboard{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;background:#000;border:3px solid #333a66;border-radius:18px;padding:8px 12px;box-shadow:0 0 30px #2e7bff44}
+.scoreboard .tm{display:flex;align-items:center;gap:8px;font-weight:900;font-size:14px;min-width:0}
+.scoreboard .tm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scoreboard .tm.r{flex-direction:row-reverse;text-align:right}
+.scoreboard .sc{font-family:var(--display);font-size:34px;color:var(--gold);text-align:center;text-shadow:0 0 14px #ffc83d99;line-height:1}
+.scoreboard .mn{font-size:12px;color:var(--lime);text-align:center;font-weight:900}
+.fieldwrap{position:relative}
+canvas.field{width:100%;display:block;border-radius:18px;touch-action:none;box-shadow:0 0 0 3px #ffffff22}
+.f3{border-radius:18px;overflow:hidden;box-shadow:0 0 0 3px #ffffff22,0 20px 50px #0008;background:#0a1040;min-height:200px}
+.f3 canvas{display:block;touch-action:none}
+.goalfx{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.goalfx b{font-family:var(--display);font-size:clamp(46px,12vw,110px);font-style:italic;background:linear-gradient(180deg,#fff,var(--gold) 50%,var(--orange));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 0 #000a);animation:goalpop 1.8s ease-out both}
+@keyframes goalpop{0%{transform:scale(.2) rotate(-12deg);opacity:0}20%{transform:scale(1.25) rotate(-4deg);opacity:1}35%{transform:scale(1) rotate(-4deg)}85%{opacity:1}100%{opacity:0;transform:scale(1.4) rotate(-4deg)}}
+.log{max-height:190px;overflow:auto;display:grid;gap:5px;font-weight:700;font-size:14px}
+.log div{background:#0007;border-radius:10px;padding:6px 10px;border-left:4px solid var(--line)}
+.log .g{border-color:var(--gold);color:var(--gold);font-weight:900}.log .y{border-color:#ffd400}.log .rd{border-color:var(--bad);color:#ff97ad}.log .s{border-color:var(--cyan)}
+.ctrls{display:flex;justify-content:space-between;align-items:center;gap:12px;user-select:none;-webkit-user-select:none}
+.joy{width:124px;height:124px;border-radius:50%;background:radial-gradient(#ffffff10,#ffffff22);border:3px solid #ffffff44;position:relative;touch-action:none}
+.joy i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#bff6ff,var(--cyan));box-shadow:0 0 20px var(--cyan)}
+.abtn{width:78px;height:78px;border-radius:50%;border:0;font-family:var(--display);font-size:14px;touch-action:none;box-shadow:0 6px 0 #0008}
+.list{display:grid;gap:8px}
+.mrk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px 12px}
+
+/* packs */
+.packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.pack{position:relative;border:0;border-radius:20px;padding:0;aspect-ratio:.68;background:var(--pg);overflow:hidden;box-shadow:0 8px 0 #0007,0 0 30px var(--pgl);display:grid;place-items:center;text-align:center;transition:transform .15s}
+.pack:hover{transform:translateY(-4px) rotate(-1.5deg)}
+.pack::before{content:"";position:absolute;inset:8px;border:2px solid #ffffff66;border-radius:14px}
+.pack::after{content:"";position:absolute;top:-30%;left:-70%;width:45%;height:160%;background:linear-gradient(90deg,transparent,#ffffff77,transparent);transform:rotate(20deg);animation:shine 3.2s ease-in-out infinite}
+.pack .in{display:grid;gap:6px;justify-items:center;padding:14px;position:relative;z-index:1}
+.pack .ball{width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#d8dcf0);position:relative;box-shadow:0 4px 0 #0004}
+.pack .ball::after{content:"";position:absolute;inset:17px;background:#111;clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%)}
+.pack b{font-family:var(--display);font-weight:400;font-size:18px;color:#fff;text-shadow:0 2px 0 #0006;line-height:1.1}
+.pack small{font-weight:900;color:#fff}
+.pack .pr{background:#000b;color:var(--gold);border-radius:999px;padding:3px 12px;font-weight:900;display:flex;gap:6px;align-items:center}
+.pk-bronze{--pg:linear-gradient(160deg,#e79a5b,#8a4a1c);--pgl:#e79a5b55}
+.pk-silver{--pg:linear-gradient(160deg,#dfe7f2,#6d7d96);--pgl:#dfe7f255}
+.pk-gold{--pg:linear-gradient(160deg,#ffe07a,#c98a10);--pgl:#ffc83d88}
+.pk-legend{--pg:linear-gradient(160deg,#ff2e93,#8b3dff 50%,#22e4ff);--pgl:#ff2e9388}
+.opening{position:fixed;inset:0;z-index:80;background:radial-gradient(circle,#1b1f6b,#03051a 70%);display:grid;place-items:center;overflow:hidden;padding:20px}
+.opening .rays{position:absolute;width:220vmax;height:220vmax;left:50%;top:50%;margin:-110vmax;background:repeating-conic-gradient(from 0deg,var(--rc) 0 6deg,transparent 6deg 18deg);opacity:.35;animation:spin 12s linear infinite}
+.opening .stage{position:relative;display:grid;justify-items:center;gap:16px;text-align:center;width:min(720px,100%)}
+.opening .bigpack{width:min(220px,55vw);animation:shake .5s ease-in-out infinite}
+@keyframes shake{25%{transform:rotate(-4deg) scale(1.03)}75%{transform:rotate(4deg) scale(1.03)}}
+.reveal{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.reveal .cardw{width:min(190px,42vw);animation:flipin .7s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes flipin{from{transform:rotateY(90deg) scale(.4);opacity:0}}
+.walk{font-family:var(--display);font-size:clamp(34px,9vw,80px);animation:goalpop 1.1s ease-out both;color:#fff;text-shadow:0 0 30px var(--rc)}
+.walk svg{width:min(240px,60vw);height:auto;filter:drop-shadow(0 0 30px #fff8)}
+.flash{position:fixed;inset:0;background:#fff;z-index:90;pointer-events:none;animation:fl .6s ease-out forwards}
+@keyframes fl{to{opacity:0}}
+
+/* minis */
+.goal{position:relative;width:100%;max-width:560px;margin:0 auto;aspect-ratio:2.5/1;border:7px solid #fff;border-bottom:0;border-radius:8px 8px 0 0;
+ background:repeating-linear-gradient(0deg,#ffffff30 0 1px,transparent 1px 14px),repeating-linear-gradient(90deg,#ffffff30 0 1px,transparent 1px 14px),#0c4a2a;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr)}
+.goal button{background:none;border:2px dashed #ffffff30;color:#fff;font-family:var(--display);font-size:22px;opacity:.5}
+.goal button:hover{background:#ffc83d44;opacity:1}
+.keeper{position:absolute;left:50%;bottom:0;width:15%;height:72%;margin-left:-7.5%;transition:transform .35s;pointer-events:none}
+.pball{position:absolute;left:50%;bottom:-34%;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#bbb);transition:left .35s,bottom .35s,transform .35s;pointer-events:none;box-shadow:0 4px 8px #0008}
+.quizopts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.quizopts button{border:2px solid var(--line);background:#0007;border-radius:18px;padding:12px;display:flex;align-items:center;gap:10px;font-weight:900;text-align:left}
+.quizopts button.ok{background:#2bf08a33;border-color:var(--good)}
+.quizopts button.no{background:#ff4b6e33;border-color:var(--bad)}
+
+/* stock */
+.ticker{overflow:hidden;border-radius:14px;background:#000;border:2px solid #1f6b52}
+.ticker .tk{display:flex;gap:26px;white-space:nowrap;padding:8px 0;animation:tick 40s linear infinite;width:max-content;font-weight:900;font-size:14px}
+@keyframes tick{to{transform:translateX(-50%)}}
+.port{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.port div{border-radius:18px;padding:14px;background:#0007;border:2px solid #1f6b52}
+.port small{display:block;font-weight:800;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.port b{font-family:var(--display);font-weight:400;font-size:24px}
+.stk{display:grid;grid-template-columns:auto 1fr auto auto;gap:12px;align-items:center;background:#0007;border:2px solid #1f6b5299;border-radius:18px;padding:10px 12px}
+.stk .grow{min-width:0}.stk .grow b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stk .pr{text-align:right;font-weight:900}
+.up{color:var(--good)}.down{color:var(--bad)}
+.stk.flashup{animation:fu .8s}.stk.flashdn{animation:fd .8s}
+@keyframes fu{30%{background:#2bf08a33}}@keyframes fd{30%{background:#ff4b6e33}}
+@media (max-width:560px){.stk{grid-template-columns:auto 1fr auto}.stk .acts{grid-column:1/-1;justify-content:flex-end}}
+
+/* rating */
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:10px;align-items:end}
+.podium .pl{display:grid;justify-items:center;gap:6px}
+.podium .stand{width:100%;border-radius:14px 14px 0 0;display:grid;place-items:center;font-family:var(--display);font-size:30px;color:#3a2400}
+.rk{display:grid;grid-template-columns:34px 46px 1fr auto 60px;gap:10px;align-items:center;background:#0007;border:2px solid var(--line);border-radius:18px;padding:8px 12px;text-align:left;width:100%}
+.rk .pos{font-family:var(--display);font-size:18px;text-align:center}
+.rk .av{width:46px;height:46px;border-radius:12px;overflow:hidden;background:var(--cg2)}
+.rk .av svg,.rk .av img{width:100%;height:100%;object-fit:cover}
+.rk .grow{min-width:0}.rk .grow b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk .scv{font-family:var(--display);font-size:18px;text-align:right;color:var(--gold)}
+.toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:linear-gradient(90deg,var(--gold),var(--orange));color:#3a2400;padding:12px 18px;border-radius:16px;font-weight:900;z-index:95;max-width:92vw;box-shadow:0 8px 30px #0008;animation:tin .3s}
+@keyframes tin{from{transform:translate(-50%,-20px);opacity:0}}
+.empty{border:3px dashed var(--line);border-radius:22px;padding:28px;text-align:center;font-weight:800;color:var(--muted)}
+canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:99}
+footer{margin-top:40px;font-size:12px;color:var(--muted);max-width:70ch}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+</head><body>
+<div class="wrap">
+  <header class="top">
+    <button class="logo" data-tab="home"><i class="b"></i><span>ФутболМир</span></button>
+    <div class="chipx" id="lvlchip"></div>
+    <div class="chipx coins" id="wallet"></div>
+    <button class="mute" id="mute" aria-label="Звук"></button>
+  </header>
+  <main id="app"></main>
+  <footer>Портреты игроков нарисованы автоматически, это не настоящие фото. Зарплаты примерные (млн € в год), составы на сезон 2025/26. Последние матчи и рейтинг дня — игровая симуляция, обновляется каждый день.</footer>
+</div>
+<nav class="tabs"><div class="in" id="tabs"></div></nav>
+<canvas id="fx"></canvas>
+
+<script src="three.min.js"></script>
+<script>
+const PLATON_PHOTO="data:image/jpeg;base64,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";
+const CLUBS={
+ rma:{n:"Реал Мадрид",s:"RMA",lg:"Ла Лига",city:"Мадрид",st:"«Сантьяго Бернабеу»",c:["#e9eef7","#1b2a6b"],tr:[["Лига чемпионов",15],["Чемпионат Испании",36],["Кубок Испании",20]]},
+ fcb:{n:"Барселона",s:"FCB",lg:"Ла Лига",city:"Барселона",st:"«Камп Ноу»",c:["#a50044","#004d98"],tr:[["Лига чемпионов",5],["Чемпионат Испании",28],["Кубок Испании",32]]},
+ atm:{n:"Атлетико Мадрид",s:"ATM",lg:"Ла Лига",city:"Мадрид",st:"«Метрополитано»",c:["#cb3524","#272e61"],tr:[["Лига Европы",3],["Чемпионат Испании",11],["Кубок Испании",10]]},
+ mci:{n:"Манчестер Сити",s:"MCI",lg:"АПЛ",city:"Манчестер",st:"«Этихад»",c:["#6cabdd","#1c2c5b"],tr:[["Лига чемпионов",1],["Чемпионат Англии",10],["Клубный чемпионат мира",1]]},
+ liv:{n:"Ливерпуль",s:"LIV",lg:"АПЛ",city:"Ливерпуль",st:"«Энфилд»",c:["#c8102e","#00a398"],tr:[["Лига чемпионов",6],["Чемпионат Англии",20],["Кубок Англии",8]]},
+ ars:{n:"Арсенал",s:"ARS",lg:"АПЛ",city:"Лондон",st:"«Эмирейтс»",c:["#ef0107","#063672"],tr:[["Чемпионат Англии",13],["Кубок Англии",14]]},
+ che:{n:"Челси",s:"CHE",lg:"АПЛ",city:"Лондон",st:"«Стэмфорд Бридж»",c:["#034694","#dba111"],tr:[["Лига чемпионов",2],["Чемпионат Англии",6],["Клубный чемпионат мира",2]]},
+ mun:{n:"Манчестер Юнайтед",s:"MUN",lg:"АПЛ",city:"Манчестер",st:"«Олд Траффорд»",c:["#da291c","#1a1a1a"],tr:[["Лига чемпионов",3],["Чемпионат Англии",20],["Кубок Англии",13]]},
+ avl:{n:"Астон Вилла",s:"AVL",lg:"АПЛ",city:"Бирмингем",st:"«Вилла Парк»",c:["#670e36","#95bfe5"],tr:[["Кубок чемпионов",1],["Чемпионат Англии",7]]},
+ bay:{n:"Бавария",s:"FCB",lg:"Бундеслига",city:"Мюнхен",st:"«Альянц Арена»",c:["#dc052d","#0066b2"],tr:[["Лига чемпионов",6],["Чемпионат Германии",34],["Кубок Германии",20]]},
+ bvb:{n:"Боруссия Дортмунд",s:"BVB",lg:"Бундеслига",city:"Дортмунд",st:"«Сигнал Идуна Парк»",c:["#f2c500","#1a1a1a"],tr:[["Лига чемпионов",1],["Чемпионат Германии",8]]},
+ psg:{n:"ПСЖ",s:"PSG",lg:"Лига 1",city:"Париж",st:"«Парк де Пренс»",c:["#004170","#da291c"],tr:[["Лига чемпионов",1],["Чемпионат Франции",13],["Кубок Франции",16]]},
+ int:{n:"Интер",s:"INT",lg:"Серия А",city:"Милан",st:"«Сан-Сиро»",c:["#0068a8","#111111"],tr:[["Лига чемпионов",3],["Чемпионат Италии",20]]},
+ juv:{n:"Ювентус",s:"JUV",lg:"Серия А",city:"Турин",st:"«Альянц Стэдиум»",c:["#3a3a3a","#111111"],tr:[["Лига чемпионов",2],["Чемпионат Италии",36]]},
+ nap:{n:"Наполи",s:"NAP",lg:"Серия А",city:"Неаполь",st:"«Диего Армандо Марадона»",c:["#12a0d7","#003c82"],tr:[["Чемпионат Италии",4],["Кубок УЕФА",1]]},
+ mia:{n:"Интер Майами",s:"MIA",lg:"MLS",city:"Майами",st:"«Чейз Стэдиум»",c:["#f7b5cd","#231f20"],tr:[["Кубок MLS",1],["Supporters’ Shield",1],["Кубок лиг",1]]},
+ nas:{n:"Аль-Наср",s:"NSR",lg:"Саудовская Про-лига",city:"Эр-Рияд",st:"«Аль-Авваль Парк»",c:["#f2c200","#1d4ea3"],tr:[["Чемпионат Саудовской Аравии",9]]},
+ zen:{n:"Зенит",s:"ZEN",lg:"РПЛ",city:"Санкт-Петербург",st:"«Газпром Арена»",c:["#00a1e4","#0b2c5a"],tr:[["Чемпионат России",10],["Кубок УЕФА",1],["Кубок России",5]]},
+ spa:{n:"Спартак",s:"SPA",lg:"РПЛ",city:"Москва",st:"«Лукойл Арена»",c:["#d50032","#5a0014"],tr:[["Чемпионат России",10],["Чемпионат СССР",12]]},
+ csk:{n:"ЦСКА",s:"CSKA",lg:"РПЛ",city:"Москва",st:"«ВЭБ Арена»",c:["#0a2a6b","#e4002b"],tr:[["Чемпионат России",6],["Кубок УЕФА",1]]},
+ kra:{n:"Краснодар",s:"KRA",lg:"РПЛ",city:"Краснодар",st:"стадион «Краснодар»",c:["#00843d","#0b0b0b"],tr:[["Чемпионат России",1]]},
+ lok:{n:"Локомотив",s:"LOK",lg:"РПЛ",city:"Москва",st:"«РЖД Арена»",c:["#00a650","#b5000f"],tr:[["Чемпионат России",3],["Кубок России",9]]},
+ din:{n:"Динамо Москва",s:"DIN",lg:"РПЛ",city:"Москва",st:"«ВТБ Арена»",c:["#005aaa","#0b1f3f"],tr:[["Чемпионат СССР",11],["Кубок СССР",6]]},
+ arg:{n:"Сборная Аргентины",s:"ARG",lg:"Сборные",city:"Буэнос-Айрес",st:"«Монументаль»",c:["#74acdf","#1d3f6e"],tr:[["Чемпионат мира",3],["Кубок Америки",16]],national:true},
+};
+const EXTRA={"Ла Лига":["Севилья","Вильярреал","Бетис","Реал Сосьедад"],"АПЛ":["Тоттенхэм","Ньюкасл","Брайтон"],"Бундеслига":["Байер","Лейпциг","Штутгарт"],"Лига 1":["Марсель","Монако","Лион","Лилль"],"Серия А":["Милан","Аталанта","Рома","Лацио"],"MLS":["Орландо Сити","Нью-Йорк Сити","Цинциннати","Лос-Анджелес Гэлакси","Коламбус"],"Саудовская Про-лига":["Аль-Хиляль","Аль-Иттихад","Аль-Ахли","Аль-Шабаб"],"РПЛ":["Ростов","Рубин","Ахмат"],"Сборные":["Бразилия","Уругвай","Колумбия","Франция","Чили"]};
+const RAW=`Килиан Мбаппе|rma|FW|1998-12-20|Франция|31|91|Kylian Mbappe|4000
+Винисиус Жуниор|rma|FW|2000-07-12|Бразилия|20|89|Vinicius Junior|5500
+Джуд Беллингем|rma|MF|2003-06-29|Англия|20|88|Jude Bellingham|3100
+Федерико Вальверде|rma|MF|1998-07-22|Уругвай|15|87|Federico Valverde|2111
+Тибо Куртуа|rma|GK|1992-05-11|Бельгия|15|89|Thibaut Courtois|1611
+Арда Гюлер|rma|MF|2005-02-25|Турция|6|83|Arda Guler|2610
+Трент Александер-Арнольд|rma|DF|1998-10-07|Англия|14|85|Trent Alexander-Arnold|3100
+Дин Хёйсен|rma|DF|2005-04-14|Испания|7|82|Dean Huijsen|2110
+Антонио Рюдигер|rma|DF|1993-03-03|Германия|14|84|Antonio Rudiger|5001
+Ламин Ямаль|fcb|FW|2007-07-13|Испания|15|91|Lamine Yamal|3300
+Роберт Левандовский|fcb|FW|1988-08-21|Польша|16|86|Robert Lewandowski|1611
+Рафинья|fcb|FW|1996-12-14|Бразилия|14|88|Raphinha|3401
+Педри|fcb|MF|2002-11-25|Испания|14|89|Pedri|2600
+Гави|fcb|MF|2004-08-05|Испания|10|83|Gavi|2200
+Жоан Гарсия|fcb|GK|2001-05-04|Испания|5|84|Joan Garcia|1111
+Френки де Йонг|fcb|MF|1997-05-12|Нидерланды|19|85|Frenkie de Jong|1420
+Жюль Кунде|fcb|DF|1998-11-12|Франция|11|85|Jules Kounde|4300
+Пау Кубарси|fcb|DF|2007-01-22|Испания|4|84|Pau Cubarsi|2110
+Антуан Гризманн|atm|FW|1991-03-21|Франция|14|84|Antoine Griezmann|1131
+Хулиан Альварес|atm|FW|2000-01-31|Аргентина|12|87|Julian Alvarez|2110
+Ян Облак|atm|GK|1993-01-07|Словения|17|86|Jan Oblak|1111
+Коке|atm|MF|1992-01-08|Испания|8|81|Koke|1111
+Эрлинг Холанд|mci|FW|2000-07-21|Норвегия|30|91|Erling Haaland|1630
+Фил Фоден|mci|MF|2000-05-28|Англия|14|85|Phil Foden|1120
+Родри|mci|MF|1996-06-22|Испания|18|88|Rodri|2611
+Джереми Доку|mci|FW|2002-05-27|Бельгия|8|83|Jeremy Doku|5100
+Джанлуиджи Доннарумма|mci|GK|1999-02-25|Италия|14|88|Gianluigi Donnarumma|2101
+Йошко Гвардиол|mci|DF|2002-01-23|Хорватия|11|85|Josko Gvardiol|1110
+Тейджани Рейндерс|mci|MF|1998-07-29|Нидерланды|9|84|Tijjani Reijnders|2101
+Мохамед Салах|liv|FW|1992-06-15|Египет|23|89|Mohamed Salah|3302
+Вирджил ван Дейк|liv|DF|1991-07-08|Нидерланды|19|88|Virgil van Dijk|4002
+Флориан Вирц|liv|MF|2003-05-03|Германия|13|87|Florian Wirtz|1120
+Александер Исак|liv|FW|1999-09-21|Швеция|15|87|Alexander Isak|4200
+Алисон|liv|GK|1992-10-02|Бразилия|9|87|Alisson|1612
+Алексис Мак Аллистер|liv|MF|1998-12-24|Аргентина|8|86|Alexis Mac Allister|1341
+Доминик Собослаи|liv|MF|2000-10-25|Венгрия|8|85|Dominik Szoboszlai|1630
+Гюго Экитике|liv|FW|2002-08-19|Франция|9|84|Hugo Ekitike|4300
+Букайо Сака|ars|FW|2001-09-05|Англия|15|88|Bukayo Saka|5100
+Мартин Эдегор|ars|MF|1998-12-17|Норвегия|14|86|Martin Odegaard|1620
+Деклан Райс|ars|MF|1999-01-14|Англия|13|87|Declan Rice|1120
+Вильям Салиба|ars|DF|2001-03-24|Франция|10|88|William Saliba|5000
+Виктор Дьёкереш|ars|FW|1998-06-04|Швеция|10|85|Viktor Gyokeres|2111
+Давид Райя|ars|GK|1995-09-20|Испания|7|86|David Raya|2101
+Эберечи Эзе|ars|MF|1998-06-29|Англия|9|84|Eberechi Eze|5001
+Габриэл Магальяйнс|ars|DF|1997-12-19|Бразилия|9|86|Gabriel Magalhaes|4001
+Коул Палмер|che|MF|2002-05-06|Англия|10|87|Cole Palmer|1240
+Энцо Фернандес|che|MF|2001-01-17|Аргентина|9|84|Enzo Fernandez|2401
+Мойсес Кайседо|che|MF|2001-11-02|Эквадор|9|86|Moises Caicedo|4100
+Жоао Педро|che|FW|2001-09-26|Бразилия|8|83|Joao Pedro|4100
+Эстевао|che|FW|2007-04-24|Бразилия|4|82|Estevao|4100
+Бруну Фернандеш|mun|MF|1994-09-08|Португалия|15|85|Bruno Fernandes|2611
+Беньямин Шешко|mun|FW|2003-05-31|Словения|8|80|Benjamin Sesko|1110
+Матеус Кунья|mun|FW|1999-06-06|Бразилия|10|83|Matheus Cunha|3101
+Брайан Мбемо|mun|FW|1999-08-07|Камерун|10|83|Bryan Mbeumo|5001
+Эмилиано Мартинес|avl|GK|1992-09-02|Аргентина|8|85|Emiliano Martinez|2101
+Гарри Кейн|bay|FW|1993-07-28|Англия|25|90|Harry Kane|1620
+Джамал Мусиала|bay|MF|2003-02-26|Германия|20|88|Jamal Musiala|4300
+Йозуа Киммих|bay|MF|1995-02-08|Германия|19|87|Joshua Kimmich|1620
+Майкл Олисе|bay|FW|2001-12-12|Франция|10|88|Michael Olise|4000
+Мануэль Нойер|bay|GK|1986-03-27|Германия|12|85|Manuel Neuer|1130
+Луис Диас|bay|FW|1997-01-13|Колумбия|11|86|Luis Diaz|3300
+Дайо Упамекано|bay|DF|1998-10-27|Франция|10|84|Dayot Upamecano|5000
+Серу Гирасси|bvb|FW|1996-03-12|Гвинея|7|84|Serhou Guirassy|5001
+Юлиан Брандт|bvb|MF|1996-05-02|Германия|8|81|Julian Brandt|1620
+Грегор Кобель|bvb|GK|1997-12-06|Швейцария|7|86|Gregor Kobel|1121
+Усман Дембеле|psg|FW|1997-05-15|Франция|18|90|Ousmane Dembele|5001
+Витинья|psg|MF|2000-02-13|Португалия|11|89|Vitinha|2100
+Ашраф Хакими|psg|DF|1998-11-04|Марокко|13|88|Achraf Hakimi|3100
+Маркиньос|psg|DF|1994-05-14|Бразилия|14|85|Marquinhos|3601
+Хвича Кварацхелия|psg|FW|2001-02-12|Грузия|15|88|Khvicha Kvaratskhelia|1310
+Дезире Дуэ|psg|FW|2005-03-03|Франция|6|86|Desire Doue|4000
+Нуну Мендеш|psg|DF|2002-06-19|Португалия|9|87|Nuno Mendes|4300
+Жоау Невеш|psg|MF|2004-09-27|Португалия|8|87|Joao Neves|2300
+Лаутаро Мартинес|int|FW|1997-08-22|Аргентина|12|87|Lautaro Martinez|2102
+Николо Барелла|int|MF|1997-02-07|Италия|9|86|Nicolo Barella|2101
+Маркус Тюрам|int|FW|1997-08-14|Франция|8|85|Marcus Thuram|5000
+Алессандро Бастони|int|DF|1999-04-13|Италия|9|86|Alessandro Bastoni|1111
+Хакан Чалханоглу|int|MF|1994-02-08|Турция|9|85|Hakan Calhanoglu|1011
+Душан Влахович|juv|FW|2000-01-28|Сербия|12|83|Dusan Vlahovic|1411
+Кенан Йылдыз|juv|FW|2005-05-04|Турция|6|85|Kenan Yildiz|2100
+Глейсон Бремер|juv|DF|1997-03-18|Бразилия|7|84|Gleison Bremer|4001
+Кевин Де Брёйне|nap|MF|1991-06-28|Бельгия|6|86|Kevin De Bruyne|1040
+Скотт Мактоминей|nap|MF|1996-12-08|Шотландия|5|86|Scott McTominay|1120
+Ромелу Лукаку|nap|FW|1993-05-13|Бельгия|7|82|Romelu Lukaku|5001
+Расмус Хёйлунн|nap|FW|2003-02-04|Дания|5|81|Rasmus Hojlund|1630
+Лионель Месси|mia|FW|1987-06-24|Аргентина|20|90|Lionel Messi|2112
+Луис Суарес|mia|FW|1987-01-24|Уругвай|1.5|80|Luis Suarez|2101
+Родриго де Пауль|mia|MF|1994-05-24|Аргентина|5|82|Rodrigo De Paul|2102
+Криштиану Роналду|nas|FW|1985-02-05|Португалия|200|86|Cristiano Ronaldo|2600
+Садио Мане|nas|FW|1992-04-10|Сенегал|40|83|Sadio Mane|5001
+Жоау Феликс|nas|FW|1999-11-10|Португалия|25|81|Joao Felix|2600
+Андрей Мостовой|zen|FW|1997-12-05|Россия|2.5|78|Andrey Mostovoy|1111
+Максим Глушенков|zen|FW|1999-07-28|Россия|2|79|Maksim Glushenkov|1120
+Вендел|zen|MF|1997-08-28|Бразилия|3.5|79|Wendel|4001
+Матео Кассьерра|zen|FW|1997-04-13|Колумбия|2.5|77|Mateo Cassierra|4001
+Дуглас Сантос|zen|DF|1994-03-22|Бразилия|3|78|Douglas Santos|3101
+Нино|zen|DF|1997-04-10|Бразилия|2|76|Nino|4000
+Михаил Кержаков|zen|GK|1987-01-28|Россия|1|74|Mikhail Kerzhakov|1110
+Манфред Угальде|spa|FW|2002-05-25|Коста-Рика|2.5|78|Manfred Ugalde|3100
+Эсекьель Барко|spa|MF|1999-03-29|Аргентина|3|78|Esequiel Barco|2101
+Роман Зобнин|spa|MF|1994-02-11|Россия|1.5|75|Roman Zobnin|1111
+Александр Максименко|spa|GK|1998-03-28|Россия|1.5|76|Aleksandr Maksimenko|1120
+Георгий Джикия|spa|DF|1993-11-21|Россия|1.5|75|Georgi Dzhikiya|1002
+Пабло Солари|spa|FW|2001-03-22|Аргентина|2|76|Pablo Solari|2400
+Игорь Акинфеев|csk|GK|1986-04-08|Россия|1.5|76|Igor Akinfeev|1011
+Иван Обляков|csk|MF|1998-07-28|Россия|1.5|76|Ivan Oblyakov|1121
+Милан Гаич|csk|DF|1996-01-28|Сербия|1.5|75|Milan Gajic|1110
+Джон Кордоба|kra|FW|1993-05-11|Колумбия|3|79|Jhon Cordoba|5001
+Эдуард Сперцян|kra|MF|2000-06-07|Армения|2|78|Eduard Spertsyan|1102
+Станислав Агкацев|kra|GK|2002-01-09|Россия|1|75|Stanislav Agkatsev|1100
+Дмитрий Баринов|lok|MF|1996-09-11|Россия|2|77|Dmitri Barinov|1111
+Алексей Батраков|lok|MF|2005-03-03|Россия|1.5|78|Aleksei Batrakov|1120
+Антон Митрюшкин|lok|GK|1996-02-08|Россия|1|74|Anton Mitryushkin|1120
+Константин Тюкавин|din|FW|2002-06-22|Россия|1.5|76|Konstantin Tyukavin|1600`;
+
+
+const POS={GK:"Вратарь",DF:"Защитник",MF:"Полузащитник",FW:"Нападающий"};
+const PSH={GK:"ВРТ",DF:"ЗАЩ",MF:"ПЗ",FW:"НАП"};
+const PLAYERS=RAW.split("\n").map((l,i)=>{const[n,c,p,b,nat,sal,r,lat,look]=l.split("|");return{id:"p"+i,n,c,p,b,nat,sal:+sal,r:+r,lat,look:look||"2110"}});
+PLAYERS.unshift({id:"platon",n:"Платон Казанов",c:"mia",p:"FW",b:null,nat:"Аргентина",sal:999,r:99,lat:"Platon Kazanov",special:true,photo:PLATON_PHOTO});
+const PBY=Object.fromEntries(PLAYERS.map(p=>[p.id,p]));
+
+/* ---------- utils ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>s.toLowerCase().replace(/ё/g,"е").replace(/[^a-zа-я0-9 ]/g," ").replace(/\s+/g," ").trim();
+function hash(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return h>>>0}
+function rng(seed){let a=typeof seed==="string"?hash(seed):seed;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const DAY=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function age(p){if(!p.b)return null;const b=new Date(p.b),n=new Date();let a=n.getFullYear()-b.getFullYear();if(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate()))a--;return a}
+function money(v){v=+(+v).toFixed(2);return v>=1000?`€${(v/1000).toFixed(1)} млрд`:v>=1?`€${+v.toFixed(1)} млн`:`€${Math.round(v*1000)} тыс`}
+const fdate=d=>d.toLocaleDateString("ru-RU",{day:"numeric",month:"short"});
+const lastName=p=>p.special?"Платон":p.n.endsWith("Жуниор")?"Винисиус":p.n.split(" ").slice(-1)[0];
+const tier=p=>p.special?"icon":p.r>=87?"star":p.r>=80?"gold":p.r>=75?"silver":"bronze";
+
+/* ---------- flags (упрощённые) ---------- */
+const FL={"Франция":["v","#0055a4","#fff","#ef4135"],"Бельгия":["v","#111","#fdda24","#ef3340"],"Италия":["v","#009246","#fff","#ce2b37"],"Гвинея":["v","#ce1126","#fcd116","#009460"],"Сенегал":["v","#00853f","#fdef42","#e31b23","star"],"Камерун":["v","#007a5e","#ce1126","#fcd116","star"],
+ "Германия":["h","#111","#dd0000","#ffce00"],"Нидерланды":["h","#ae1c28","#fff","#21468b"],"Россия":["h","#fff","#0039a6","#d52b1e"],"Венгрия":["h","#ce2939","#fff","#477050"],"Армения":["h","#d90012","#0033a0","#f2a800"],"Сербия":["h","#c6363c","#0c4076","#fff"],"Египет":["h","#ce1126","#fff","#111"],"Словения":["h","#fff","#005da4","#ed1c24"],"Хорватия":["h","#ff0000","#fff","#171796","chk"],
+ "Испания":["es"],"Аргентина":["ar"],"Колумбия":["co","#fcd116","#003893","#ce1126"],"Эквадор":["co","#ffdd00","#034ea2","#ed1c24"],"Польша":["pl"],"Англия":["cross","#fff","#ce1124"],"Швейцария":["sw"],"Грузия":["cross","#fff","#ff0000"],
+ "Норвегия":["nord","#ba0c2f","#fff","#00205b"],"Швеция":["nord","#006aa7","#fecc00"],"Дания":["nord","#c8102e","#fff"],"Шотландия":["sc"],"Бразилия":["br"],"Португалия":["pt"],"Турция":["tr"],"Марокко":["ma"],"Уругвай":["uy"],"Коста-Рика":["cr"]};
+function flag(nat){const f=FL[nat]||["h","#888","#aaa","#ccc"];const t=f[0];let g="";
+ if(t==="v")g=`<rect width="10" height="20" fill="${f[1]}"/><rect x="10" width="10" height="20" fill="${f[2]}"/><rect x="20" width="10" height="20" fill="${f[3]}"/>${f[4]==="star"?`<circle cx="15" cy="10" r="2.6" fill="${f[0]==="v"&&nat==="Сенегал"?"#00853f":"#fcd116"}"/>`:""}`;
+ else if(t==="h")g=`<rect width="30" height="7" fill="${f[1]}"/><rect y="6.6" width="30" height="7" fill="${f[2]}"/><rect y="13.3" width="30" height="6.7" fill="${f[3]}"/>${f[4]==="chk"?`<rect x="12" y="5" width="6" height="7" fill="#fff" stroke="#f00"/>`:""}`;
+ else if(t==="co")g=`<rect width="30" height="10" fill="${f[1]}"/><rect y="10" width="30" height="5" fill="${f[2]}"/><rect y="15" width="30" height="5" fill="${f[3]}"/>`;
+ else if(t==="es")g=`<rect width="30" height="20" fill="#aa151b"/><rect y="5" width="30" height="10" fill="#f1bf00"/>`;
+ else if(t==="ar")g=`<rect width="30" height="20" fill="#74acdf"/><rect y="6.6" width="30" height="6.8" fill="#fff"/><circle cx="15" cy="10" r="2.4" fill="#f6b40e"/>`;
+ else if(t==="pl")g=`<rect width="30" height="10" fill="#fff"/><rect y="10" width="30" height="10" fill="#dc143c"/>`;
+ else if(t==="cross")g=`<rect width="30" height="20" fill="${f[1]}"/><rect x="12.5" width="5" height="20" fill="${f[2]}"/><rect y="7.5" width="30" height="5" fill="${f[2]}"/>`;
+ else if(t==="sw")g=`<rect width="30" height="20" fill="#da291c"/><rect x="13" y="4" width="4" height="12" fill="#fff"/><rect x="9" y="8" width="12" height="4" fill="#fff"/>`;
+ else if(t==="nord")g=`<rect width="30" height="20" fill="${f[1]}"/><rect x="8" width="5" height="20" fill="${f[2]}"/><rect y="7.5" width="30" height="5" fill="${f[2]}"/>${f[3]?`<rect x="9.3" width="2.4" height="20" fill="${f[3]}"/><rect y="8.8" width="30" height="2.4" fill="${f[3]}"/>`:""}`;
+ else if(t==="sc")g=`<rect width="30" height="20" fill="#005eb8"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="3.5"/>`;
+ else if(t==="br")g=`<rect width="30" height="20" fill="#009c3b"/><path d="M15 2.5L27 10 15 17.5 3 10z" fill="#ffdf00"/><circle cx="15" cy="10" r="4.3" fill="#002776"/>`;
+ else if(t==="pt")g=`<rect width="30" height="20" fill="#da291c"/><rect width="12" height="20" fill="#046a38"/><circle cx="12" cy="10" r="4" fill="#ffe900"/><circle cx="12" cy="10" r="2.4" fill="#da291c"/>`;
+ else if(t==="tr")g=`<rect width="30" height="20" fill="#e30a17"/><circle cx="12" cy="10" r="5" fill="#fff"/><circle cx="13.4" cy="10" r="4" fill="#e30a17"/><circle cx="18.5" cy="10" r="1.7" fill="#fff"/>`;
+ else if(t==="ma")g=`<rect width="30" height="20" fill="#c1272d"/><path d="M15 5l1.8 5.5H22l-4.6 3.3 1.8 5.4L15 15.9l-4.2 3.3 1.8-5.4L8 10.5h5.2z" fill="none" stroke="#006233" stroke-width="1"/>`;
+ else if(t==="uy")g=`<rect width="30" height="20" fill="#fff"/>${[2.2,6.6,11,15.4].map(y=>`<rect y="${y}" width="30" height="2.2" fill="#0038a8"/>`).join("")}<rect width="11" height="11" fill="#fff"/><circle cx="5.5" cy="5.5" r="3" fill="#fcd116"/>`;
+ else if(t==="cr")g=`<rect width="30" height="20" fill="#002b7f"/><rect y="3.3" width="30" height="13.4" fill="#fff"/><rect y="6.6" width="30" height="6.8" fill="#ce1126"/>`;
+ return`<svg viewBox="0 0 30 20" preserveAspectRatio="none" role="img" aria-label="${esc(nat)}">${g}</svg>`}
+
+/* ---------- crests ---------- */
+function crestSVG(id){const c=CLUBS[id];const R=rng(id);const style=Math.floor(R()*3);const uid="cg"+id;
+ const stripes=style===0?`<path d="M30 0v72M50 0v72M70 0v72" stroke="${c.c[1]}" stroke-width="9" opacity=".9"/>`:style===1?`<path d="M0 46L100 46" stroke="${c.c[1]}" stroke-width="22"/>`:`<path d="M-10 70L80 -10" stroke="${c.c[1]}" stroke-width="18"/>`;
+ return`<svg viewBox="0 0 100 116" aria-hidden="true"><defs><clipPath id="${uid}"><path d="M8 6h84v52c0 30-22 46-42 54C30 104 8 88 8 58z"/></clipPath></defs>
+ <path d="M4 2h92v56c0 33-24 50-46 58C28 108 4 91 4 58z" fill="#ffffff"/><g clip-path="url(#${uid})"><rect width="100" height="116" fill="${c.c[0]}"/>${stripes}<rect y="0" width="100" height="26" fill="#0b0f2e"/></g>
+ <text x="50" y="21" text-anchor="middle" font-family="Russo One,Arial Black,sans-serif" font-size="${c.s.length>3?15:18}" fill="#fff">${c.s}</text>
+ <circle cx="50" cy="70" r="15" fill="#fff" stroke="#0b0f2e" stroke-width="3"/><path d="M50 61l5 4-2 6h-6l-2-6z" fill="#0b0f2e"/></svg>`}
+const crest=(id,size=36)=>`<span class="crest" style="width:${size}px;height:${size*1.16}px">${crestSVG(id)}</span>`;
+
+/* ---------- avatar (нарисованный портрет) ---------- */
+const SKIN=["#f7d7bd","#eab996","#c99167","#8f5c3c","#5e3b27"],HAIR=["#17110e","#3a2416","#6b4425","#e2bd6e","#b8562b"];
+function shade(hex,k){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;r=clamp(Math.round(r*k),0,255);g=clamp(Math.round(g*k),0,255);b=clamp(Math.round(b*k),0,255);return"#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
+function avatarSVG(p){if(p.photo)return`<img src="${p.photo}" alt="${esc(p.n)}">`;
+ const [s,h,hc,bd]=p.look.split("").map(Number);const sk=SKIN[(s||2)-1],hr=HAIR[hc]||HAIR[0];const cl=CLUBS[p.c].c;const R=rng(p.id+"av");
+ const shirt=cl[0],trim=cl[1];const skD=shade(sk,.82);
+ let hair="";
+ if(h===0)hair=`<path d="M31 45Q29 21 50 21Q71 21 69 45Q66 31 50 30Q34 31 31 45Z" fill="${hr}" opacity=".9"/>`;
+ else if(h===1)hair=`<path d="M30 47Q27 16 50 16Q73 16 70 47Q68 31 61 29Q51 34 40 29Q32 31 30 47Z" fill="${hr}"/>`;
+ else if(h===2)hair=`<path d="M30 47Q27 21 43 14Q57 5 68 17Q74 26 70 47Q68 30 58 28Q46 30 35 33Q31 39 30 47Z" fill="${hr}"/>`;
+ else if(h===3)hair=[[33,33,8],[40,24,9],[50,20,9],[60,24,9],[67,33,8],[30,42,5.5],[70,42,5.5],[45,22,7],[56,21,7]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${hr}"/>`).join("");
+ else if(h===4)hair=`<circle cx="50" cy="15" r="7" fill="${hr}"/><path d="M30 47Q27 18 50 18Q73 18 70 47Q68 30 50 27Q32 30 30 47Z" fill="${hr}"/><path d="M44 20Q50 24 56 20" stroke="${shade(hr,1.5)}" stroke-width="1.2" fill="none"/>`;
+ else if(h===5)hair=`<path d="M31 45Q29 21 50 21Q71 21 69 45Q66 31 50 30Q34 31 31 45Z" fill="${hr}"/>`+[[36,26],[43,21],[50,19],[57,21],[64,26],[39,31],[47,27],[55,27],[62,31],[33,36],[67,36]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.6" fill="${hr}"/>`).join("");
+ else hair=`<path d="M30 48Q26 19 48 16Q72 14 71 44Q69 30 57 27L44 26Q35 30 30 48Z" fill="${hr}"/><path d="M44 26Q40 21 36 22" stroke="${shade(hr,1.6)}" stroke-width="1.2" fill="none"/>`;
+ const beard=bd===1?`<path d="M32 50Q33 71 50 72Q67 71 68 50Q66 64 50 66Q34 64 32 50Z" fill="${hr}" opacity=".35"/>`:bd===2?`<path d="M31 48Q31 75 50 76Q69 75 69 48Q67 63 58 63Q50 60 42 63Q33 63 31 48Z" fill="${hr}"/><path d="M42 61Q50 57 58 61" stroke="${hr}" stroke-width="3" fill="none"/>`:"";
+ const st=R()<.35?`<path d="M38 80V120M50 78V120M62 80V120" stroke="${trim}" stroke-width="5" opacity=".7"/>`:"";
+ return`<svg viewBox="0 0 100 110" aria-hidden="true"><defs><clipPath id="sh${p.id}"><path d="M8 112C8 88 24 79 50 79C76 79 92 88 92 112Z"/></clipPath></defs>
+ <path d="M8 112C8 88 24 79 50 79C76 79 92 88 92 112Z" fill="${shirt}"/><g clip-path="url(#sh${p.id})">${st}<path d="M8 96Q50 90 92 96" stroke="#0002" stroke-width="2" fill="none"/></g>
+ <path d="M40 80L50 92L60 80" stroke="${trim}" stroke-width="5" fill="none" stroke-linejoin="round"/>
+ <rect x="42" y="62" width="16" height="22" rx="7" fill="${skD}"/>
+ <circle cx="31" cy="49" r="4.5" fill="${sk}"/><circle cx="69" cy="49" r="4.5" fill="${sk}"/>
+ <ellipse cx="50" cy="47" rx="19" ry="22.5" fill="${sk}"/>
+ ${beard}${hair}
+ <path d="M38 41Q43 38 47 41M53 41Q57 38 62 41" stroke="${shade(hr,1.1)}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+ <ellipse cx="43" cy="48" rx="2.6" ry="2.9" fill="#fff"/><ellipse cx="57" cy="48" rx="2.6" ry="2.9" fill="#fff"/><circle cx="43.4" cy="48.4" r="1.7" fill="#22180f"/><circle cx="57.4" cy="48.4" r="1.7" fill="#22180f"/>
+ <path d="M50 50Q47.5 56 51 57" stroke="${skD}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+ <path d="M44 61Q50 65.5 56 61" stroke="#8a3b2b" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`}
+
+/* ---------- stats ---------- */
+const SL={o:["СКР","УДР","ПАС","ДРБ","ЗАЩ","ФИЗ"],g:["ПРЫ","ЛОВ","ВЫБ","РЕА","СКР","ПОЗ"]};
+const OFF={FW:[3,4,-3,2,-45,-3],MF:[-3,-6,4,3,-15,-2],DF:[-8,-35,-10,-12,3,2],GK:[1,0,-6,2,-30,1]};
+function stats(p){if(p.special)return[99,99,99,99,99,99];const R=rng(p.id+"st");return OFF[p.p].map(o=>clamp(Math.round(p.r+o+R()*8-4),25,99))}
+
+/* ---------- state ---------- */
+function load(){try{return JSON.parse(localStorage.getItem("fm2")||"null")}catch(e){return null}}
+let S=load()||{};
+S.fav=S.fav||[];S.coins=S.coins??60;S.squad=S.squad||[];S.lineup=S.lineup||{f:"433",slots:Array(11).fill(null)};
+S.opp=S.opp||{mode:"club",club:"rma",f:"433",slots:Array(11).fill(null)};S.inv=S.inv||{};S.prices=S.prices||{};S.hist=S.hist||{};S.rec=S.rec||{w:0,d:0,l:0};S.xp=S.xp||0;S.sound=S.sound??true;
+function save(){try{localStorage.setItem("fm2",JSON.stringify(S))}catch(e){}renderHUD()}
+const level=xp=>Math.floor(Math.sqrt(xp/40))+1;
+function renderHUD(){const L=level(S.xp),a=40*(L-1)**2,b=40*L*L;$("#lvlchip").innerHTML=`<span class="lvl">${L}</span><span class="xpbar"><i style="width:${(S.xp-a)/(b-a)*100}%"></i></span>`;
+ $("#wallet").innerHTML=`<span class="coin">€</span><span class="num">${money(S.coins).replace("€","")}</span>`;
+ $("#mute").innerHTML=S.sound?'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'}
+function addCoins(v){S.coins=+(S.coins+v).toFixed(2);save();if(v>0){SND.coin();const w=$("#wallet");w.classList.remove("bump");void w.offsetWidth;w.classList.add("bump")}}
+function addXP(v){const L=level(S.xp);S.xp+=v;save();if(level(S.xp)>L){toast(`Новый уровень ${level(S.xp)}! Бонус ${money(10)}`);addCoins(10);confetti(160);SND.fanfare()}}
+function toast(t){document.querySelectorAll(".toast").forEach(x=>x.remove());const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}
+const isFav=id=>S.fav.includes(id);
+function toggleFav(id){S.fav=isFav(id)?S.fav.filter(x=>x!==id):[...S.fav,id];save();SND.pop();toast(isFav(id)?"Добавлен в избранное":"Убран из избранного")}
+
+/* ---------- sound ---------- */
+const SND={ctx:null,
+ c(){if(!S.sound)return null;try{this.ctx=this.ctx||new (window.AudioContext||window.webkitAudioContext)();if(this.ctx.state==="suspended")this.ctx.resume();return this.ctx}catch(e){return null}},
+ tone(f,d,type="sine",v=.15,t0=0,f2){const c=this.c();if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type=type;const t=c.currentTime+t0;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d)},
+ noise(d,v=.3,freq=900){const c=this.c();if(!c)return;const b=c.createBuffer(1,c.sampleRate*d,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type="bandpass";f.frequency.value=freq;f.Q.value=.6;const g=c.createGain();const t=c.currentTime;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(v,t+.25);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(g).connect(c.destination);s.start()},
+ pop(){this.tone(600,.08,"triangle",.12,0,900)},
+ coin(){this.tone(988,.09,"square",.06);this.tone(1319,.25,"square",.06,.08)},
+ whistle(n=1){for(let i=0;i<n;i++){this.tone(2800,.35,"sine",.08,i*.45,3000);this.tone(2860,.35,"sine",.05,i*.45)}},
+ goal(){this.noise(2.2,.35,700);this.whistle(1);[523,659,784,1047].forEach((f,i)=>this.tone(f,.25,"square",.05,.1+i*.12))},
+ kick(){this.noise(.12,.25,2000)},
+ fanfare(){[523,659,784,1047,784,1047].forEach((f,i)=>this.tone(f,.22,"triangle",.1,i*.11))},
+ swoosh(){this.tone(200,.6,"sawtooth",.05,0,1600)},
+ boom(){this.tone(90,.6,"sine",.35,0,40);this.noise(.8,.3,300)}};
+
+/* ---------- confetti ---------- */
+const fx=$("#fx");let parts=[],fxOn=false;
+function confetti(n=120,colors=["#ffc83d","#ff2e93","#22e4ff","#9dff3a","#ffffff","#8b3dff"]){const W=innerWidth,H=innerHeight;fx.width=W;fx.height=H;
+ for(let i=0;i<n;i++)parts.push({x:W/2+(Math.random()-.5)*W*.4,y:H*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:Math.random()*6+4,c:colors[i%colors.length],a:Math.random()*6,va:(Math.random()-.5)*.4,life:1});
+ if(!fxOn){fxOn=true;requestAnimationFrame(fxLoop)}}
+function fxLoop(){const x=fx.getContext("2d");x.clearRect(0,0,fx.width,fx.height);parts=parts.filter(p=>p.life>0&&p.y<fx.height+20);
+ for(const p of parts){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;p.life-=.006;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.globalAlpha=Math.min(1,p.life*2);x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()}
+ if(parts.length)requestAnimationFrame(fxLoop);else{fxOn=false;x.clearRect(0,0,fx.width,fx.height)}}
+
+/* ---------- icons ---------- */
+const I={search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+ home:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></svg>',
+ heart:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M12 21s-7.5-4.6-9.3-9.2C1.4 8.4 3.6 4.5 7.4 4.5c2 0 3.5 1.1 4.6 2.6 1.1-1.5 2.6-2.6 4.6-2.6 3.8 0 6 3.9 4.7 7.3C19.5 16.4 12 21 12 21z"/></svg>',
+ heartF:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.3-9.2C1.4 8.4 3.6 4.5 7.4 4.5c2 0 3.5 1.1 4.6 2.6 1.1-1.5 2.6-2.6 4.6-2.6 3.8 0 6 3.9 4.7 7.3C19.5 16.4 12 21 12 21z"/></svg>',
+ ball:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/><path d="m12 7 4 3-1.5 5h-5L8 10z" fill="#0b0f2e"/></svg>',
+ cup:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 3h10v3h3v2a5 5 0 0 1-4.3 5A5 5 0 0 1 13 15.9V18h3v3H8v-3h3v-2.1A5 5 0 0 1 8.3 13 5 5 0 0 1 4 8V6h3zm-1 5a3 3 0 0 0 1.4 2.5L7 8zm12 0-.4 2.5A3 3 0 0 0 19 8z"/></svg>',
+ right:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+ left:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>'};
+const BIG={
+ search:'<svg class="ic" viewBox="0 0 100 100"><circle cx="44" cy="44" r="26" fill="#fff" opacity=".95"/><circle cx="44" cy="44" r="17" fill="#2e7bff"/><rect x="62" y="60" width="12" height="32" rx="6" transform="rotate(-45 68 76)" fill="#fff"/></svg>',
+ club:'<svg class="ic" viewBox="0 0 100 100"><path d="M20 12h60v38c0 22-16 34-30 40C36 84 20 72 20 50z" fill="#fff"/><path d="M30 22h40v28c0 15-10 24-20 28-10-4-20-13-20-28z" fill="#ff2e93"/><path d="M50 30l5 10 11 1-8 7 2 11-10-6-10 6 2-11-8-7 11-1z" fill="#ffc83d"/></svg>',
+ match:'<svg class="ic" viewBox="0 0 100 100"><circle cx="50" cy="50" r="36" fill="#fff"/><path d="M50 30l14 10-5 17H41l-5-17z" fill="#111"/><path d="M50 14v16M64 40l18-6M59 57l10 14M41 57L31 71M36 40l-18-6" stroke="#111" stroke-width="4"/></svg>',
+ pack:'<svg class="ic" viewBox="0 0 100 100"><rect x="24" y="10" width="52" height="76" rx="8" fill="#fff" transform="rotate(10 50 50)"/><rect x="24" y="12" width="52" height="76" rx="8" fill="#ffc83d" stroke="#fff" stroke-width="4"/><text x="50" y="62" text-anchor="middle" font-family="Russo One,sans-serif" font-size="30" fill="#7a4700">?</text></svg>',
+ mini:'<svg class="ic" viewBox="0 0 100 100"><rect x="12" y="24" width="76" height="44" rx="4" fill="none" stroke="#fff" stroke-width="7"/><path d="M12 24h76" stroke="#fff" stroke-width="7"/><circle cx="68" cy="78" r="12" fill="#fff"/><path d="M30 40h12M36 34v12" stroke="#fff" stroke-width="5"/></svg>',
+ stock:'<svg class="ic" viewBox="0 0 100 100"><path d="M12 80L36 54l16 14 34-40" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 26h20v20" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ rate:'<svg class="ic" viewBox="0 0 100 100"><rect x="10" y="50" width="24" height="40" rx="4" fill="#fff" opacity=".8"/><rect x="38" y="24" width="24" height="66" rx="4" fill="#fff"/><rect x="66" y="62" width="24" height="28" rx="4" fill="#fff" opacity=".7"/><path d="M50 4l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#fff"/></svg>',
+ fav:'<svg class="ic" viewBox="0 0 24 24"><path fill="#fff" d="M12 21s-7.5-4.6-9.3-9.2C1.4 8.4 3.6 4.5 7.4 4.5c2 0 3.5 1.1 4.6 2.6 1.1-1.5 2.6-2.6 4.6-2.6 3.8 0 6 3.9 4.7 7.3C19.5 16.4 12 21 12 21z"/></svg>',
+ market:'<svg class="ic" viewBox="0 0 100 100"><path d="M18 30h64l-6 52H24z" fill="#fff"/><path d="M36 30a14 14 0 0 1 28 0" stroke="#fff" stroke-width="7" fill="none"/><text x="50" y="68" text-anchor="middle" font-family="Russo One,sans-serif" font-size="26" fill="#2e7bff">€</text></svg>'};
+const TROPHY='<svg viewBox="0 0 64 64"><path d="M18 6h28v8h9v6c0 8-6 14-13 15-2 4-5 6-8 7v8h8v8H22v-8h8v-8c-3-1-6-3-8-7-7-1-13-7-13-15v-6h9zm-5 13v1c0 4 3 7 6 8-1-3-2-6-2-9zm38 0h-4c0 3-1 6-2 9 3-1 6-4 6-8z" fill="#ffc83d"/><path d="M24 12h4v16h-4z" fill="#fff6c9" opacity=".7"/></svg>';
+
+/* ---------- card ---------- */
+function card(p,opts={}){const s=stats(p),L=p.p==="GK"?SL.g:SL.o;const fav=isFav(p.id);
+ return`<div class="cardw">${opts.nofav?"":`<button class="heart ${fav?"on":""}" data-fav="${p.id}" aria-label="В избранное">${I.heart}</button>`}
+ <button class="fut t-${tier(p)}" ${opts.noclick?"":`data-player="${p.id}"`} aria-label="${esc(p.n)}">
+ <span class="r">${p.r}</span><span class="ps">${PSH[p.p]}</span><span class="fl">${flag(p.nat)}</span><span class="cr">${crestSVG(p.c)}</span>
+ <span class="img">${avatarSVG(p)}</span><span class="nm">${esc(lastName(p))}</span>
+ <span class="st">${s.map((v,i)=>`<span><b>${v}</b>${L[i]}</span>`).join("")}</span><span class="sal">${money(p.sal)}/год</span></button>
+ ${opts.under?`<div class="under">${opts.under}</div>`:""}</div>`}
+
+/* ---------- nav ---------- */
+let nav={tab:"home",view:{name:"home"}};const stack=[];let gsub=null,mini=null;
+function go(view){stack.push({v:nav.view,t:nav.tab});nav.view=view;stopMatch();render();scrollTo(0,0)}
+function back(){const s=stack.pop();if(s){nav.view=s.v;nav.tab=s.t}else nav.view={name:nav.tab};stopMatch();render()}
+function setTab(t,sub){nav.tab=t;stack.length=0;nav.view={name:t,q:""};if(t==="game"){gsub=sub||null;mini=null}stopMatch();render();scrollTo(0,0);SND.pop()}
+const TABS=[["home","Главная",I.home,"#2e7bff"],["search","Поиск",I.search,"#22c3ff"],["game","Игра",I.ball,"#00c46a"],["rating","Рейтинг",I.cup,"#ff9d1a"],["favs","Избранное",I.heartF,"#ff2e93"]];
+function renderTabs(){$("#tabs").innerHTML=TABS.map(([k,l,i,c])=>`<button class="${nav.tab===k?"on":""}" style="--tc:${c}" data-tab="${k}">${i}${l}</button>`).join("")}
+
+/* ---------- home ---------- */
+function viewHome(){const pl=PBY.platon;const daily=S.daily!==DAY;
+ const top=[...PLAYERS].sort((a,b)=>dayScore(b,DAY)-dayScore(a,DAY)).slice(0,5);
+ return`<section class="hero"><div><span class="tag" style="--tc:var(--gold);color:#3a2400">Звезда дня</span>
+ <h1 style="margin-top:10px">Платон Казанов</h1><p>Рейтинг 99. Самая большая зарплата в мире футбола. Играет вместе с Месси в «Интер Майами» и за сборную Аргентины.</p>
+ <div class="row"><button class="btn" data-player="platon">Открыть карточку</button>${daily?`<button class="btn pink" data-daily>Забрать сундук дня</button>`:`<span class="chip">Сундук дня получен</span>`}</div></div>
+ <div style="width:min(210px,58vw)">${card(pl,{nofav:true})}</div></section>
+ <div class="section"><div class="tiles">
+ ${tile("g-search","search","Поиск игроков","Любой футболист мира","data-tab=\"search\"")}
+ ${tile("g-match","match","Играть матч","Смотри или играй сам","data-gtab=\"match\"")}
+ ${tile("g-pack","pack","Паки","Выбей звезду!","data-gtab=\"packs\"",S.coins>=10?"Можно открыть":"")}
+ ${tile("g-club","club","Мой клуб","Состав и расстановка","data-gtab=\"club\"")}
+ ${tile("g-market","market","Трансферы","Купи любого игрока","data-gtab=\"market\"")}
+ ${tile("g-mini","mini","Мини-игры","Заработай деньги","data-gtab=\"mini\"")}
+ ${tile("g-stock","stock","Биржа клубов","Инвестиции в команды","data-gtab=\"invest\"")}
+ ${tile("g-rate","rate","Рейтинг дня","Кто лучший сегодня","data-tab=\"rating\"")}
+ ${tile("g-fav","fav","Избранное",S.fav.length?`Сохранено: ${S.fav.length}`:"Твои любимые игроки","data-tab=\"favs\"")}
+ </div></div>
+ <div class="section"><div class="shead"><h2>Топ-5 сегодня</h2><button class="btn sm dark" data-tab="rating">Весь рейтинг</button></div><div class="cards">${top.map(p=>card(p)).join("")}</div></div>
+ <div class="section"><h2>Клубы</h2><div class="oppgrid">${Object.keys(CLUBS).map(k=>`<button data-club="${k}">${crest(k,40)}${CLUBS[k].n}</button>`).join("")}</div></div>`}
+function tile(g,ic,t,s,attr,badge){return`<button class="tile ${g}" ${attr}>${BIG[ic]}${badge?`<span class="badge">${badge}</span>`:""}<b>${t}</b><small>${s}</small></button>`}
+
+/* ---------- search ---------- */
+function searchPlayers(q){const n=norm(q);if(!n)return[];const toks=n.split(" ");
+ return PLAYERS.filter(p=>{const hay=norm(p.n+" "+p.lat+" "+CLUBS[p.c].n+" "+p.nat);return toks.every(t=>hay.includes(t))}).sort((a,b)=>(b.special?1:0)-(a.special?1:0)||b.r-a.r)}
+function searchClubs(q){const n=norm(q);if(!n)return[];return Object.keys(CLUBS).filter(id=>norm(CLUBS[id].n+" "+CLUBS[id].city+" "+CLUBS[id].lg).includes(n))}
+function viewSearch(){const q=nav.view.q||"";
+ return`<section class="section" style="margin-top:6px"><span class="tag" style="--tc:var(--blue)">Поиск</span><h1>Найди любого <span class="grad">футболиста</span></h1>
+ <label class="searchbox">${I.search}<input id="q" autocomplete="off" placeholder="Месси, Роналду, Зенит…" value="${esc(q)}"></label>
+ <div class="chips">${["Месси","Роналду","Ямаль","Холанд","Зенит","Спартак","Аргентина"].map(s=>`<button class="chip" data-q="${s}">${s}</button>`).join("")}</div></section>
+ <div id="results">${resultsHTML(q)}</div>`}
+function resultsHTML(q){if(!q.trim()){const top=[...PLAYERS].filter(p=>!p.special).sort((a,b)=>b.r-a.r).slice(0,12);
+  return`<div class="section"><div class="shead"><h2>Звёзды сезона</h2><span class="muted">${PLAYERS.length} игроков в базе</span></div><div class="cards">${top.map(p=>card(p)).join("")}</div></div>`}
+ const ps=searchPlayers(q),cs=searchClubs(q);
+ if(!ps.length&&!cs.length)return`<div class="section"><div class="empty">Никого не нашли по запросу «${esc(q)}». Попробуй фамилию или название клуба.</div></div>`;
+ return`${cs.length?`<div class="section"><h2>Клубы</h2><div class="oppgrid">${cs.map(k=>`<button data-club="${k}">${crest(k,40)}${CLUBS[k].n}</button>`).join("")}</div></div>`:""}
+ ${ps.length?`<div class="section"><h2>Игроки · ${ps.length}</h2><div class="cards">${ps.map(p=>card(p)).join("")}</div></div>`:""}`}
+
+/* ---------- matches ---------- */
+function clubStrength(id){const ps=PLAYERS.filter(p=>p.c===id||(CLUBS[id].national&&p.nat==="Аргентина"));return ps.length?ps.reduce((s,p)=>s+Math.min(p.r,92),0)/ps.length:78}
+function opponents(id){const c=CLUBS[id];const same=Object.keys(CLUBS).filter(k=>k!==id&&CLUBS[k].lg===c.lg).map(k=>CLUBS[k].n);return[...same,...(EXTRA[c.lg]||[])]}
+function clubMatches(id){const week=Math.floor((DAY+3)/7);const opp=opponents(id);const str=clubStrength(id);const out=[];
+ for(let i=0;i<5;i++){const R=rng(id+":"+(week-i));const o=opp[Math.floor(R()*opp.length)];const home=R()<.5;
+  let gf=Math.max(0,Math.floor(R()*3.2+(str-82)/6*R())),ga=Math.floor(R()*2.6);
+  if(id==="mia"||id==="arg")gf=Math.max(gf,ga+1+Math.floor(R()*2));
+  const d=new Date(((week-i)*7-4)*864e5+12*36e5);out.push({o,home,gf,ga,d,res:gf>ga?"W":gf===ga?"D":"L",seed:id+":"+(week-i)})}
+ return out}
+function playerLine(p,m){const R=rng(p.id+m.seed);let g=0,a=0;if(p.special)return{g:Math.max(2,m.gf),a:1,mark:"10"};
+ if(p.p!=="GK")for(let i=0;i<m.gf;i++){const x=R();const sh=p.p==="FW"?.32:p.p==="MF"?.15:.05;if(x<sh)g++;else if(x<sh*2)a++}
+ return{g,a,mark:clamp(6+(m.res==="W"?.6:m.res==="L"?-.5:0)+g*.9+a*.5+(R()-.5)+(p.r-82)/20,4.5,9.9).toFixed(1)}}
+const resL={W:"В",D:"Н",L:"П"};
+
+/* ---------- player ---------- */
+function viewPlayer(){const p=PBY[nav.view.id];const c=CLUBS[p.c];const ag=age(p);const s=stats(p),L=p.p==="GK"?SL.g:SL.o;const ms=clubMatches(p.c);const sl=nav.view.slide||0;
+ const barC=v=>v>=90?"linear-gradient(90deg,#22e4ff,#9dff3a)":v>=80?"linear-gradient(90deg,#00c46a,#9dff3a)":v>=65?"linear-gradient(90deg,#ffc83d,#ff9d1a)":"linear-gradient(90deg,#ff4b6e,#ff7a1a)";
+ return`<button class="back" data-back>${I.left}Назад</button>
+ <div class="pp"><div><div class="bigcard" id="bigcard">${card(p)}</div>
+  <div class="flipnote">${sl?"":`<button class="arrowbtn" id="next" aria-label="Подробнее">${I.right}</button>`}</div>
+  ${sl?"":`<p class="muted" style="text-align:center;font-weight:800;margin:8px 0 0">Жми на стрелку — узнаешь всё об игроке</p>`}</div>
+ ${sl?`<div class="info">
+  <div><span class="tag" style="--tc:${c.c[0]===`#ffffff`||c.c[0]===`#e9eef7`?"#2e7bff":c.c[0]}">${POS[p.p]}</span><h1 style="margin-top:8px;font-size:clamp(28px,5vw,40px)">${esc(p.n)}</h1></div>
+  ${p.special?`<div class="legend">Самый популярный футболист планеты. Лучший бомбардир в истории сборной Аргентины и партнёр Месси по «Интер Майами».</div>`:""}
+  <div class="salary"><div style="font-weight:900;text-transform:uppercase;font-size:12px;letter-spacing:.1em">Зарплата${p.special?" · №1 в мире":""}</div><div class="v">${money(p.sal)} в год</div></div>
+  <div class="facts"><div class="fact"><small>Возраст</small><b>${ag!=null?ag+" лет":"Юная звезда"}</b></div><div class="fact"><small>Год рождения</small><b>${p.b?p.b.slice(0,4):"Секрет"}</b></div>
+  <div class="fact"><small>Сборная</small><b style="display:flex;align-items:center;gap:8px;font-size:16px"><span style="width:30px;display:inline-block">${flag(p.nat)}</span>${esc(p.nat)}</b></div><div class="fact"><small>Рейтинг</small><b style="color:var(--gold)">${p.r}</b></div></div>
+  <div class="bars">${s.map((v,i)=>`<div class="bar"><span>${L[i]}</span><span class="tr"><i style="width:${v}%;background:${barC(v)}"></i></span><span class="num">${v}</span></div>`).join("")}</div>
+  <div class="row"><button class="clublink" style="--cg2:linear-gradient(120deg,${c.c[1]},${c.c[0]})" data-club="${p.c}">${crest(p.c,40)}<span>${c.n}<small>${c.lg} · открыть команду</small></span></button>
+  ${p.nat==="Аргентина"?`<button class="clublink" style="--cg2:linear-gradient(120deg,#1d3f6e,#74acdf)" data-club="arg">${crest("arg",40)}<span>Сборная Аргентины<small>Сборная</small></span></button>`:""}</div>
+  ${p.special?`<div class="facts"><div class="fact"><small>Голов за сезон</small><b>87</b></div><div class="fact"><small>Передач</small><b>54</b></div><div class="fact"><small>Золотых мячей</small><b>9</b></div><div class="fact"><small>Подписчиков</small><b>1 млрд</b></div></div>`:""}
+  <div><h3 style="margin-bottom:8px">Последние матчи</h3><div class="mt">${ms.map(m=>{const l=playerLine(p,m);return`<div class="mrow"><span class="d">${fdate(m.d)}</span><span class="res ${m.res}">${resL[m.res]}</span><span class="op">${m.home?"":"в гостях · "}${esc(m.o)}</span><span class="sc">${m.gf}:${m.ga}</span><span class="mk" title="Оценка">${p.p==="GK"?"":`${l.g}г ${l.a}п · `}${l.mark}</span></div>`}).join("")}</div></div>
+ </div>`:`<div class="info"><h2>${esc(p.n)}</h2><div class="salary"><div style="font-weight:900;text-transform:uppercase;font-size:12px;letter-spacing:.1em">Зарплата</div><div class="v">${money(p.sal)} в год</div></div>
+  <div class="row"><button class="clublink" style="--cg2:linear-gradient(120deg,${c.c[1]},${c.c[0]})" data-club="${p.c}">${crest(p.c,40)}<span>${c.n}<small>${c.lg}</small></span></button></div></div>`}
+ </div>`}
+
+/* ---------- club ---------- */
+function viewClub(){const id=nav.view.id;const c=CLUBS[id];const ps=PLAYERS.filter(p=>c.national?p.nat==="Аргентина":p.c===id).sort((a,b)=>(b.special?1:0)-(a.special?1:0)||b.r-a.r);
+ const ms=clubMatches(id);const w=ms.filter(m=>m.res==="W").length;
+ return`<button class="back" data-back>${I.left}Назад</button>
+ <div class="section"><div class="clubban" style="--c1:${c.c[0]};--c2:${c.c[1]}">${crest(id,96)}<div style="min-width:0;display:grid;gap:8px">
+  <span class="tag" style="--tc:#000a">${c.lg} · ${c.city}</span><h1 style="text-shadow:0 4px 0 #0006">${c.n}</h1><div class="row"><span class="chip">${c.st}</span><span class="chip" style="background:var(--good);color:#00361c;border-color:var(--good)">${w} побед из 5</span><span class="chip">Сила ${Math.round(clubStrength(id))}</span></div></div></div></div>
+ <div class="section"><h2>Трофеи</h2><div class="trophies">${c.tr.map(([n,k])=>`<div class="trophy">${TROPHY}<b>${k}×</b><span>${n}</span></div>`).join("")}</div></div>
+ <div class="section"><h2>Последние игры</h2><div class="mt">${ms.map(m=>`<div class="mrow"><span class="d">${fdate(m.d)}</span><span class="res ${m.res}">${resL[m.res]}</span><span class="op">${m.home?`${c.n} — ${esc(m.o)}`:`${esc(m.o)} — ${c.n}`}</span><span class="sc">${m.home?m.gf+":"+m.ga:m.ga+":"+m.gf}</span><span></span></div>`).join("")}</div></div>
+ <div class="section"><h2>Игроки · ${ps.length}</h2><div class="cards">${ps.map(p=>card(p)).join("")}</div></div>`}
+
+/* ---------- favs ---------- */
+function viewFavs(){const ps=S.fav.map(id=>PBY[id]).filter(Boolean);
+ return`<section class="section" style="margin-top:6px"><span class="tag" style="--tc:var(--pink)">Избранное</span><h1>Мои любимые игроки</h1></section>
+ <div class="section">${ps.length?`<div class="cards">${ps.map(p=>card(p)).join("")}</div>`:`<div class="empty">Тут пока пусто. Нажми на сердечко на карточке любого игрока, и он появится здесь.<div style="margin-top:14px"><button class="btn blue" data-tab="search">Найти игроков</button></div></div>`}</div>`}
+
+/* ---------- rating ---------- */
+function dayScore(p,day){if(p.special)return 99.9;const R=rng(p.id+":d"+day);return +(p.r-3+R()*6).toFixed(1)}
+let ratingLg="Все";
+function viewRating(){const lgs=["Все","РПЛ","АПЛ","Ла Лига","Серия А","Бундеслига","Лига 1"];
+ const pool=PLAYERS.filter(p=>ratingLg==="Все"||CLUBS[p.c].lg===ratingLg);
+ const rank=d=>[...pool].sort((a,b)=>dayScore(b,d)-dayScore(a,d)).map(p=>p.id);const today=rank(DAY),yest=rank(DAY-1);
+ const pod=today.slice(0,3).map(id=>PBY[id]);
+ const ord=[1,0,2].filter(i=>pod[i]);const hs={0:120,1:88,2:66},cols={0:"linear-gradient(180deg,#ffe07a,#c98a10)",1:"linear-gradient(180deg,#f1f5fb,#8d99a8)",2:"linear-gradient(180deg,#f0b27a,#8a4a1c)"};
+ return`<section class="section" style="margin-top:6px"><span class="tag" style="--tc:var(--orange)">Обновлено ${new Date().toLocaleDateString("ru-RU",{day:"numeric",month:"long"})}</span><h1>Рейтинг <span class="grad">дня</span></h1>
+ <p class="muted" style="margin:0;font-weight:700;max-width:60ch">Очки формы после игрового дня. Пересчитывается каждый день, стрелки показывают, кто поднялся со вчера.</p>
+ <div class="chips">${lgs.map(l=>`<button class="chip ${l===ratingLg?"on":""}" data-lg="${l}">${l}</button>`).join("")}</div></section>
+ <div class="section"><div class="podium">${ord.map(i=>`<div class="pl"><div style="width:100%;max-width:${i===0?170:140}px">${card(pod[i],{nofav:true})}</div><div class="stand" style="height:${hs[i]}px;background:${cols[i]}">${i+1}</div></div>`).join("")}</div></div>
+ <div class="section list">${today.slice(3,40).map((id,j)=>{const i=j+3;const p=PBY[id];const yi=yest.indexOf(id);const ch=yi<0?0:yi-i;const c=CLUBS[p.c];
+  return`<button class="rk" data-player="${id}"><span class="pos">${i+1}</span><span class="av" style="--cg2:linear-gradient(150deg,${c.c[0]},${c.c[1]})">${avatarSVG(p)}</span><span class="grow"><b>${esc(p.n)}</b><small class="muted">${c.n}</small></span><span class="num ${ch>0?"up":ch<0?"down":"muted"}" style="font-weight:900">${ch>0?"▲"+ch:ch<0?"▼"+(-ch):"—"}</span><span class="scv">${dayScore(p,DAY)}</span></button>`}).join("")}</div>`}
+
+/* ---------- GAME ---------- */
+const FORM={"433":[["GK",50,92],["DF",14,73],["DF",37,77],["DF",63,77],["DF",86,73],["MF",25,53],["MF",50,57],["MF",75,53],["FW",18,27],["FW",50,22],["FW",82,27]],
+ "442":[["GK",50,92],["DF",14,73],["DF",37,77],["DF",63,77],["DF",86,73],["MF",14,50],["MF",38,54],["MF",62,54],["MF",86,50],["FW",36,25],["FW",64,25]],
+ "352":[["GK",50,92],["DF",25,76],["DF",50,78],["DF",75,76],["MF",10,50],["MF",32,55],["MF",50,46],["MF",68,55],["MF",90,50],["FW",36,25],["FW",64,25]]};
+const price=p=>p.special?999:Math.max(1,Math.round(Math.pow(p.r-65,2)/9));
+function ensureSquad(){if(S.squad.length)return;const cheap=pos=>PLAYERS.filter(p=>!p.special&&p.p===pos).sort((a,b)=>price(a)-price(b)||a.r-b.r);
+ S.squad=["platon",...[...cheap("GK").slice(0,1),...cheap("DF").slice(0,4),...cheap("MF").slice(0,3),...cheap("FW").slice(0,2)].map(p=>p.id)];autoFill(S.lineup,S.squad);save()}
+function autoFill(lu,pool){const used=new Set();const ps=pool.map(id=>PBY[id]).filter(Boolean).sort((a,b)=>b.r-a.r);
+ lu.slots=FORM[lu.f].map(([pos])=>{const p=ps.find(x=>!used.has(x.id)&&x.p===pos)||ps.find(x=>!used.has(x.id)&&pos!=="GK"&&x.p!=="GK")||ps.find(x=>!used.has(x.id));if(p){used.add(p.id);return p.id}return null})}
+const teamOvr=ids=>{const ps=ids.map(id=>PBY[id]).filter(Boolean);return ps.length?Math.round(ps.reduce((s,p)=>s+p.r,0)/ps.length):0};
+const GT=[["club","Мой клуб","g-club"],["market","Трансферы","g-market"],["packs","Паки","g-pack"],["match","Матч","g-match"],["mini","Мини-игры","g-mini"],["invest","Биржа","g-stock"]];
+function viewGame(){ensureSquad();
+ if(!gsub)return`<section class="section" style="margin-top:6px"><span class="tag" style="--tc:var(--good);color:#00361c">Ты главный тренер</span><h1>Футбольный <span class="grad">менеджер</span></h1>
+  <div class="row"><span class="chip">Побед ${S.rec.w}</span><span class="chip">Ничьих ${S.rec.d}</span><span class="chip">Поражений ${S.rec.l}</span><span class="chip">Сила состава ${teamOvr(S.lineup.slots)}</span></div></section>
+  <div class="section"><div class="tiles">${tile("g-match","match","Играть матч","Два тайма, 5 минут","data-gtab=\"match\"")}${tile("g-pack","pack","Паки","Испытай удачу","data-gtab=\"packs\"")}${tile("g-club","club","Мой клуб","Расставь игроков","data-gtab=\"club\"")}${tile("g-market","market","Трансферы","Покупай звёзд","data-gtab=\"market\"")}${tile("g-mini","mini","Мини-игры","Пенальти, набивание, викторина","data-gtab=\"mini\"")}${tile("g-stock","stock","Биржа клубов","Покупай акции","data-gtab=\"invest\"")}</div></div>`;
+ const body=gsub==="club"?gClub():gsub==="market"?gMarket():gsub==="packs"?gPacks():gsub==="match"?gMatch():gsub==="mini"?gMini():gInvest();
+ return`<div class="row" style="margin-top:6px"><button class="back" data-gtab="">${I.left}Меню игры</button></div>
+ <div class="gtabs" style="margin-top:12px">${GT.map(([k,l,g])=>`<button class="${g} ${gsub===k?"on":""}" data-gtab="${k}">${l}</button>`).join("")}</div>${body}`}
+function pitchHTML(lu,who){return`<div class="pitch"><div class="ln" style="left:0;right:0;top:-3px;height:20%;border-top:0;border-left:0;border-right:0"></div><div class="ln" style="left:25%;right:25%;bottom:-3px;height:16%;border-bottom:0"></div><div class="ln" style="left:40%;right:40%;bottom:-3px;height:6%;border-bottom:0"></div><div class="ln" style="left:50%;top:-12%;width:30%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%"></div>
+ ${FORM[lu.f].map(([pos,x,y],i)=>{const p=PBY[lu.slots[i]];return`<button class="slot ${p?"f":""}" style="left:${x}%;top:${y}%" data-slot="${who}:${i}"><div class="o">${p?avatarSVG(p):"+"}</div>${p?`<b class="rr">${p.r}</b>`:""}<span>${p?esc(lastName(p)):PSH[pos]}</span></button>`}).join("")}</div>`}
+function gClub(){return`<div class="section"><div class="panel">
+ <div class="shead"><h2>Расстановка</h2><div class="row">${Object.keys(FORM).map(f=>`<button class="chip ${S.lineup.f===f?"on":""}" data-form="me:${f}">${f.split("").join("-")}</button>`).join("")}</div></div>
+ <div class="ovrbig"><span class="o">${teamOvr(S.lineup.slots)}</span><span style="font-weight:800">Сила основы. Нажми на кружок на поле, чтобы поставить игрока.</span></div>
+ ${pitchHTML(S.lineup,"me")}<div class="row"><button class="btn dark" data-auto="me">Поставить лучших</button><button class="btn green" data-gtab="match">В бой!</button></div></div></div>
+ <div class="section"><h2>Мой состав · ${S.squad.length}</h2><div class="cards">${S.squad.map(id=>{const p=PBY[id];return card(p,{under:p.special?`<span class="chip" style="background:var(--gold);color:#3a2400;border-color:var(--gold)">Капитан</span>`:`<button class="btn sm dark" data-sell="${id}">Продать ${money(Math.round(price(p)*.7))}</button>`})}).join("")}</div></div>`}
+let mq="";
+function gMarket(){const n=norm(mq);const ps=PLAYERS.filter(p=>!S.squad.includes(p.id)&&(!n||norm(p.n+" "+p.lat+" "+CLUBS[p.c].n).includes(n))).sort((a,b)=>b.r-a.r);
+ return`<div class="section"><div class="shead"><h2>Трансферный рынок</h2><span class="chipx"><span class="coin">€</span>${money(S.coins)}</span></div>
+ <label class="searchbox">${I.search}<input id="mq" placeholder="Найти игрока на рынке" value="${esc(mq)}" autocomplete="off"></label>
+ <div class="cards" id="mlist">${ps.map(p=>card(p,{under:`<button class="btn sm ${S.coins>=price(p)?"green":"dark"}" data-buy="${p.id}" ${S.coins>=price(p)?"":"disabled"}>Купить ${money(price(p))}</button>`})).join("")||`<div class="empty">Никого не нашли</div>`}</div></div>`}
+
+/* --- packs --- */
+const PACKS=[{id:"bronze",n:"Бронзовый пак",price:10,k:1,w:[[0,76,85],[77,83,14],[84,99,1]],cls:"pk-bronze"},{id:"silver",n:"Серебряный пак",price:25,k:2,w:[[0,76,50],[77,83,42],[84,87,7],[88,99,1]],cls:"pk-silver"},
+ {id:"gold",n:"Золотой пак",price:60,k:3,w:[[77,83,50],[84,87,38],[88,99,12]],cls:"pk-gold"},{id:"legend",n:"Легендарный пак",price:150,k:3,w:[[84,87,55],[88,99,45]],cls:"pk-legend",guar:87}];
+function gPacks(){return`<div class="section"><div class="shead"><h2>Паки</h2><span class="chipx"><span class="coin">€</span>${money(S.coins)}</span></div>
+ <p class="muted" style="margin:0;font-weight:700">Открывай паки и выбивай игроков! Чем дороже пак, тем больше шанс на звезду 88+. Если игрок уже есть, получишь деньги за дубль.</p>
+ <div class="packs">${PACKS.map(k=>`<button class="pack ${k.cls}" data-pack="${k.id}"><span class="in"><span class="ball"></span><b>${k.n}</b><small>${k.k} ${k.k===1?"игрок":"игрока"}</small><span class="pr"><span class="coin" style="width:18px;height:18px;font-size:10px">€</span>${k.price} млн</span></span></button>`).join("")}</div></div>`}
+function rollPlayer(pk,minR){const roll=Math.random()*100;let acc=0,band=pk.w[0];for(const b of pk.w){acc+=b[2];if(roll<acc){band=b;break}}
+ let lo=Math.max(band[0],minR||0),hi=band[1];let pool=PLAYERS.filter(p=>!p.special&&p.r>=lo&&p.r<=hi);if(!pool.length)pool=PLAYERS.filter(p=>!p.special&&p.r>=lo);return pool[Math.floor(Math.random()*pool.length)]}
+function openPack(id){const pk=PACKS.find(x=>x.id===id);if(S.coins<pk.price){toast("Не хватает денег. Сыграй матч или мини-игру!");return}
+ addCoins(-pk.price);addXP(5);const got=[];for(let i=0;i<pk.k;i++)got.push(rollPlayer(pk,pk.guar&&i===0?pk.guar:0));got.sort((a,b)=>b.r-a.r);
+ const best=got[0];const rc=best.r>=88?"#ffc83d":best.r>=84?"#22e4ff":best.r>=80?"#ffe07a":"#cfd6ff";
+ const ov=document.createElement("div");ov.className="opening";ov.style.setProperty("--rc",rc);
+ ov.innerHTML=`<div class="rays"></div><div class="stage" id="stg"><div class="bigpack"><div class="pack ${pk.cls}" style="width:100%"><span class="in"><span class="ball"></span><b>${pk.n}</b></span></div></div><button class="btn pink" id="opn">Открыть!</button></div>`;
+ document.body.appendChild(ov);SND.swoosh();
+ ov.querySelector("#opn").onclick=()=>{const stg=ov.querySelector("#stg");const fl=document.createElement("div");fl.className="flash";document.body.appendChild(fl);setTimeout(()=>fl.remove(),700);SND.boom();
+  const showCards=()=>{let dupl=0;const html=got.map(p=>{const dup=S.squad.includes(p.id);if(dup)dupl+=Math.round(price(p)*.3);else S.squad.push(p.id);return card(p,{noclick:true,nofav:true,under:dup?`<span class="chip">Дубль · +${money(Math.round(price(p)*.3))}</span>`:`<span class="chip" style="background:var(--good);color:#00361c;border-color:var(--good)">Новый!</span>`})}).join("");
+   if(dupl)addCoins(dupl);save();stg.innerHTML=`<h2>${best.r>=88?"ЛЕГЕНДАРНО!":best.r>=84?"Отличный улов!":"Твои игроки"}</h2><div class="reveal">${html}</div><div class="row" style="justify-content:center"><button class="btn green" id="cls">Забрать</button><button class="btn dark" id="cls2">В мой клуб</button></div>`;
+   SND.fanfare();if(best.r>=84)confetti(best.r>=88?260:140);
+   stg.querySelector("#cls").onclick=()=>{ov.remove();render(true)};stg.querySelector("#cls2").onclick=()=>{ov.remove();gsub="club";render();scrollTo(0,0)}};
+  if(best.r>=88){const steps=[`<div class="walk">${flag(best.nat)}</div>`,`<div class="walk">${crestSVG(best.c)}</div>`,`<div class="walk">${PSH[best.p]} · ${best.r}</div>`];let i=0;
+   const nx=()=>{if(i<steps.length){stg.innerHTML=`<p class="muted" style="font-weight:900;letter-spacing:.2em">ЗВЕЗДА ВЫХОДИТ…</p>`+steps[i++];SND.boom();setTimeout(nx,1000)}else showCards()};nx()}
+  else setTimeout(showCards,350)}}
+
+/* --- picker --- */
+function openPicker(who,i){const lu=who==="me"?S.lineup:S.opp;const pos=FORM[lu.f][i][0];const pool=who==="me"?S.squad:PLAYERS.filter(p=>!p.special).map(p=>p.id);
+ const m=document.createElement("div");m.className="modal";
+ const draw=q=>{const n=norm(q);return pool.map(id=>PBY[id]).filter(p=>!n||norm(p.n+" "+p.lat).includes(n)).sort((a,b)=>(b.p===pos)-(a.p===pos)||b.r-a.r).slice(0,60).map(p=>`<div data-pick="${p.id}" style="cursor:pointer">${card(p,{noclick:true,nofav:true,under:lu.slots.includes(p.id)?`<span class="chip">на поле</span>`:""})}</div>`).join("")};
+ m.innerHTML=`<div class="sheet"><div class="shead"><h3>${POS[pos]}: выбери игрока</h3><button class="back" data-close>Закрыть</button></div><label class="searchbox">${I.search}<input id="pk" placeholder="Поиск" autocomplete="off"></label><div class="cards" id="pkl">${draw("")}</div></div>`;
+ document.body.appendChild(m);m.querySelector("#pk").addEventListener("input",e=>m.querySelector("#pkl").innerHTML=draw(e.target.value));
+ m.addEventListener("click",e=>{e.stopPropagation();if(e.target===m||e.target.closest("[data-close]")){m.remove();return}const b=e.target.closest("[data-pick]");if(b){const id=b.dataset.pick;const j=lu.slots.indexOf(id);if(j>=0)lu.slots[j]=lu.slots[i];lu.slots[i]=id;save();SND.pop();m.remove();render(true)}})}
+
+/* --- match setup --- */
+let match=null;
+function oppIds(){if(S.opp.mode==="custom")return S.opp.slots;const id=S.opp.club;const pool=PLAYERS.filter(p=>!p.special&&(CLUBS[id].national?p.nat==="Аргентина":p.c===id)).map(p=>p.id);const lu={f:S.opp.f,slots:[]};autoFill(lu,pool);return lu.slots}
+function gMatch(){if(match)return matchHTML();const ids=oppIds();const oName=S.opp.mode==="club"?CLUBS[S.opp.club].n:"Сборная звёзд";
+ return`<div class="section"><div class="panel"><div class="vs"><div class="t">${crest("mia",62).replace("mia","mia")}<b>Моя команда</b><span class="chip">Сила ${teamOvr(S.lineup.slots)}</span></div><div class="x">VS</div><div class="t">${S.opp.mode==="club"?crest(S.opp.club,62):`<span style="font-size:50px">★</span>`}<b>${esc(oName)}</b><span class="chip">Сила ${teamOvr(ids)}</span></div></div></div></div>
+ <div class="section"><div class="panel"><h3>Выбери соперника</h3><div class="row"><button class="chip ${S.opp.mode==="club"?"on":""}" data-omode="club">Клуб, расстановка сама</button><button class="chip ${S.opp.mode==="custom"?"on":""}" data-omode="custom">Собрать соперника самому</button></div>
+ ${S.opp.mode==="club"?`<div class="oppgrid">${Object.keys(CLUBS).map(k=>`<button class="${k===S.opp.club?"on":""}" data-oclub="${k}">${crest(k,36)}${CLUBS[k].n}</button>`).join("")}</div>`:
+  `<div class="row">${Object.keys(FORM).map(f=>`<button class="chip ${S.opp.f===f?"on":""}" data-form="opp:${f}">${f.split("").join("-")}</button>`).join("")}</div>${pitchHTML(S.opp,"opp")}<button class="btn dark" data-auto="opp">Случайные звёзды</button>`}</div></div>
+ <div class="section"><div class="modes"><button class="tile g-match" data-start="play" style="min-height:150px">${BIG.match}<b>Играть самому</b><small>Управляй игроком: стрелки или WASD, пробел — удар, X — пас. На телефоне — джойстик и кнопки.</small></button>
+ <button class="tile g-search" data-start="watch" style="min-height:150px">${BIG.rate}<b>Смотреть матч</b><small>Команды играют сами, ты болеешь и ускоряешь время.</small></button></div>
+ <p class="muted" style="font-weight:700">Два тайма, весь матч 5 минут. Фолы, карточки, пенальти. Награда: победа ${money(20)}, ничья ${money(8)}, поражение ${money(3)} и ${money(2)} за каждый гол.</p></div>`}
+
+/* --- engine --- */
+const W=105,H=68;
+function buildTeam(ids,form,team){const fillR=Math.max(70,teamOvr(ids)-6);
+ return FORM[form].map(([pos,x,y],i)=>{const p=PBY[ids[i]];const a=(100-y)/100;let hx=3+a*49,hy=x/100*H;if(team){hx=W-hx;hy=H-hy}
+  return{team,pos,id:p?p.id:null,short:p?lastName(p).toUpperCase():(team&&S.opp.mode==="club"?CLUBS[S.opp.club].s:"ЗВЕЗДА")+" "+(i+1),r:p?p.r:fillR,num:pos==="GK"?1:i+1,hx,hy,x:hx,y:hy,cd:0,yc:0,off:false}})}
+function startMatch(mode){if(S.lineup.slots.filter(Boolean).length<11){toast("Поставь 11 игроков в расстановку");gsub="club";render();return}
+ const oName=S.opp.mode==="club"?CLUBS[S.opp.club].n:"Сборная звёзд";
+ match={mode,names:["Моя команда",oName],P:[...buildTeam(S.lineup.slots,S.lineup.f,0),...buildTeam(oppIds(),S.opp.f,1)],ball:{x:W/2,y:H/2,vx:0,vy:0,owner:null,last:0,shot:null,pass:null},score:[0,0],min:0,speed:1,paused:false,wait:1.2,phase:"first",log:[],done:false,input:{x:0,y:0},ctrl:null,crowd:[]};
+ const R=rng("crowd");for(let i=0;i<260;i++)match.crowd.push([R(),R(),R()]);
+ kickoff(0);G3fail=false;dispose3D();render();SND.whistle(1);runLoop(match)}
+function stopMatch(){if(match)match.dead=true;match=null;dispose3D()}
+function addLog(t,c=""){const m=match;m.log.unshift({t:`${Math.min(90,Math.floor(m.min))}′ ${t}`,c});const el=$("#log");if(el)el.innerHTML=m.log.slice(0,40).map(l=>`<div class="${l.c}">${esc(l.t)}</div>`).join("")}
+function kickoff(team){const m=match;m.P.forEach(p=>{p.x=p.hx;p.y=p.hy;p.cd=0});m.ball={x:W/2,y:H/2,vx:0,vy:0,owner:null,last:team,shot:null,pass:null};
+ const fw=m.P.filter(p=>p.team===team&&!p.off&&p.pos==="FW")[0]||m.P.find(p=>p.team===team&&!p.off&&p.pos!=="GK");fw.x=W/2-(team?-1.5:1.5);fw.y=H/2;give(fw)}
+function give(p){const b=match.ball;match.protect=.7;b.h=0;b.vz=0;b.owner=p;b.last=p.team;b.shot=null;b.pass=null;b.vx=b.vy=0;p.cd=.5}
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),dirOf=t=>t?-1:1,goalX=t=>t?0:W;
+const gk=team=>match.P.find(p=>p.team===team&&p.pos==="GK"&&!p.off);
+function shoot(p,aimY){const m=match,b=m.ball;const gx=goalX(p.team);const d=Math.hypot(gx-p.x,H/2-p.y);const k=gk(1-p.team);
+ const acc=clamp(.58+(p.r-80)/50-d/70,.15,.92);let ty=clamp(aimY??(H/2+(Math.random()-.5)*6),H/2-3.4,H/2+3.4);let out="goal";
+ if(Math.random()>acc){out="miss";ty=H/2+(Math.random()<.5?-1:1)*(4.5+Math.random()*4)}else if(k&&Math.random()<clamp(.42+(k.r-p.r)/70+d/100,.08,.85))out="save";
+ const dx=gx-p.x,dy=ty-p.y,L=Math.hypot(dx,dy);b.owner=null;b.vx=dx/L*34;b.vy=dy/L*34;b.shot={team:p.team,out,by:p,k};b.h=0;b.vz=out==="miss"&&Math.random()<.5?9:2+Math.random()*4.5;b.last=p.team;p.cd=.6;SND.kick();addLog(`Удар! ${p.short}`,"s")}
+function pass(p,t){const b=match.ball;if(!t)return;const tx=t.x+dirOf(p.team)*1.5,ty=t.y;const dx=tx-p.x,dy=ty-p.y,L=Math.hypot(dx,dy)||1;const sp=clamp(L*1.5,16,30);
+ b.owner=null;b.vx=dx/L*sp;b.vy=dy/L*sp;b.pass={to:t,from:p,tried:new Set()};b.h=0;b.vz=L>22?7:L>14?2.5:0;b.last=p.team;p.cd=.4}
+function bestPass(p,dv){const m=match;const mates=m.P.filter(q=>q.team===p.team&&q!==p&&!q.off);const opp=m.P.filter(q=>q.team!==p.team&&!q.off);let best=null,bs=-1e9;
+ for(const q of mates){const d=dist(p,q);if(d<4||d>40)continue;const press=Math.min(...opp.map(o=>dist(o,q)));let s=(q.x-p.x)*dirOf(p.team)*.8-d*.25+Math.min(press,8)*1.2+Math.random()*4;
+  if(dv&&(dv.x||dv.y))s+=((q.x-p.x)/d*dv.x+(q.y-p.y)/d*dv.y)*25;if(q.pos==="GK")s-=20;if(s>bs){bs=s;best=q}}return best}
+function foul(def,vic){const m=match;let card="";
+ if(def.id==="platon"){}else if(Math.random()<.03)card="red";else if(Math.random()<.25){def.yc++;card=def.yc>=2?"red2":"yellow"}
+ addLog(`Фол! ${def.short} сбивает ${vic.short}`);SND.whistle(1);
+ if(card==="yellow")addLog(`Жёлтая карточка — ${def.short}`,"y");
+ if(card==="red"||card==="red2"){addLog(`КРАСНАЯ! ${def.short} удалён${card==="red2"?" (вторая жёлтая)":""}`,"rd");def.off=true;def.x=-50}
+ const gx=goalX(vic.team);m.wait=1.1;
+ if(Math.abs(vic.x-gx)<16.5&&Math.abs(vic.y-H/2)<20){addLog(`ПЕНАЛЬТИ для «${m.names[vic.team]}»!`,"y");const tk=m.P.filter(p=>p.team===vic.team&&!p.off&&p.pos!=="GK").sort((a,b)=>b.r-a.r)[0];
+  tk.x=gx-dirOf(vic.team)*11;tk.y=H/2;give(tk);m.P.forEach(p=>{if(p!==tk&&p.pos!=="GK"&&Math.abs(p.x-gx)<18)p.x=gx-dirOf(vic.team)*(19+Math.random()*4)});m.penalty=tk;m.wait=1.6}
+ else{give(vic);m.P.forEach(p=>{if(p.team!==vic.team&&dist(p,vic)<7){const a=Math.atan2(p.y-vic.y,p.x-vic.x);p.x=vic.x+Math.cos(a)*7;p.y=vic.y+Math.sin(a)*7}})}}
+function tick(dt){const m=match;const b=m.ball;if(m.wait>0){m.wait-=dt;return}
+ if(m.penalty){const t=m.penalty;m.penalty=null;const k=gk(1-t.team);shoot(t,H/2+(Math.random()-.5)*6);if(b.shot&&b.shot.out!=="miss"&&k)b.shot.out=Math.random()<clamp(.76+(t.r-k.r)/80,.5,.95)?"goal":"save";return}
+ m.min+=dt*90/300;
+ if(m.phase==="first"&&m.min>=45){m.phase="second";m.wait=2.5;addLog("Перерыв! Второй тайм","y");SND.whistle(2);kickoff(1);return}
+ if(m.min>=90){finish();return}
+ const own=b.owner;const poss=own?own.team:b.last;
+ m.lock=Math.max(0,(m.lock||0)-dt);m.celebrate=Math.max(0,(m.celebrate||0)-dt);for(const q of m.P)if(q.anim>0)q.anim-=dt;
+ if(m.mode==="play"){if(own&&own.team===0)m.ctrl=own;else if(m.lock<=0){let best=null,bd=1e9;for(const p of m.P)if(p.team===0&&!p.off&&p.pos!=="GK"){const d=dist(p,b);if(d<bd){bd=d;best=p}}if(!m.ctrl||m.ctrl.off||dist(m.ctrl,b)>bd+3)m.ctrl=best}}
+ for(const p of m.P){if(p.off)continue;p.cd=Math.max(0,p.cd-dt);const sp=(6.2+(p.r-70)*.07)*(b.owner===p?.86:1);let tx=p.x,ty=p.y;const ctrl=m.mode==="play"&&p===m.ctrl;
+  if(ctrl){p.stun=Math.max(0,(p.stun||0)-dt);
+   if((p.slide||0)>0){p.slide-=dt;p.x+=p.sdx*17*dt;p.y+=p.sdy*17*dt;const o=b.owner;
+    if(o&&o.team!==p.team&&!p.tackled&&dist(p,o)<2){p.tackled=true;if(Math.random()<.1){p.slide=0;foul(p,o);return}
+     if(Math.random()<clamp(.72+(p.r-o.r)/90,.45,.95)){give(p);p.slide=0;addLog(`Отбор! ${p.short} забирает мяч`,"s");SND.kick()}else{addLog(`${o.short} уходит от подката`);p.stun=.6}}
+    else if(!o&&!b.shot&&dist(p,b)<1.8){give(p);p.slide=0}
+    if(p.slide<=0&&!p.tackled)p.stun=Math.max(p.stun,.35)}
+   else if(p.stun<=0){const I=inp(),ix=I.x,iy=I.y,L=Math.hypot(ix,iy);if(L>.1){const k=Math.min(1,L);p.x+=ix/L*sp*1.12*k*dt;p.y+=iy/L*sp*1.12*k*dt}}}
+  else if(p.pos==="GK"){const gxx=p.team?W-2.5:2.5;ty=clamp(b.y,H/2-4,H/2+4);tx=gxx;if(!b.owner&&!b.shot&&Math.abs(b.x-gxx)<14&&Math.abs(b.y-H/2)<14){tx=b.x;ty=b.y}
+   if(b.owner===p){tx=p.x;ty=p.y;if(p.cd<=0)pass(p,bestPass(p)||m.P.find(q=>q.team===p.team&&q.pos==="DF"&&!q.off))}}
+  else if(b.owner===p){const gx=goalX(p.team);tx=gx;ty=H/2+(p.y-H/2)*.6;p.think=(p.think||0)-dt;
+   if(p.think<=0&&p.cd<=0){p.think=.35;const d=Math.hypot(gx-p.x,H/2-p.y);const press=Math.min(...m.P.filter(o=>o.team!==p.team&&!o.off).map(o=>dist(o,p)));
+    if(d<24&&Math.random()<.3+(p.r-75)/90+(d<14?.3:0))shoot(p);else if((press<3.2&&Math.random()<.55)||Math.random()<.1)pass(p,bestPass(p))}}
+  else{let chaser=null,cd=1e9;if(!b.owner||b.owner.team!==p.team){for(const q of m.P)if(q.team===p.team&&!q.off&&q.pos!=="GK"){const d=dist(q,b);if(d<cd){cd=d;chaser=q}}}
+   if(b.pass&&b.pass.to===p){tx=b.x;ty=b.y}else if(chaser===p&&!(m.mode==="play"&&p.team===0)){tx=b.x;ty=b.y}
+   else{const att=poss===p.team?1:0;tx=p.hx+(b.x-W/2)*.7+dirOf(p.team)*(att?(p.pos==="FW"?24:16):-4);ty=p.hy+(b.y-H/2)*.3;if(p.pos==="DF")tx=p.hx+(b.x-W/2)*.5+dirOf(p.team)*(att?10:-4)}}
+  if(!ctrl){const dx=tx-p.x,dy=ty-p.y,L=Math.hypot(dx,dy);if(L>.3){const s=Math.min(sp*dt,L);p.x+=dx/L*s;p.y+=dy/L*s}}
+  p.x=clamp(p.x,.5,W-.5);p.y=clamp(p.y,.5,H-.5)}
+ m.protect=Math.max(0,(m.protect||0)-dt);
+ if(b.owner&&m.protect<=0){const o=b.owner;for(const d of m.P){if(d.off||d.team===o.team||d.cd>0)continue;if(dist(d,o)<1.5&&!(m.mode==="play"&&d===m.ctrl)){d.cd=.55;d.anim=.35;const userT=m.mode==="play"&&d===m.ctrl&&m.tackle;
+   if(Math.random()<(userT?.1:.035)){foul(d,o);m.tackle=false;return}
+   if(Math.random()<clamp(.17+(d.r-o.r)/110+(userT?.35:0)-(o.id==="platon"?.12:0),.04,.8)){give(d);d.cd=.3;break}}}}
+ m.tackle=false;
+ if(b.owner){const o=b.owner;b.x=o.x+dirOf(o.team)*.9;b.y=o.y}
+ else{b.x+=b.vx*dt;b.y+=b.vy*dt;b.vz=(b.vz||0)-20*dt;b.h=(b.h||0)+b.vz*dt;if(b.h<0){b.h=0;b.vz=Math.abs(b.vz)>2?-b.vz*.45:0}if(!b.shot){const fr=Math.pow(.42,dt);b.vx*=fr;b.vy*=fr}
+  if(b.shot){const s=b.shot,k=s.k;
+   if(s.out==="save"&&k&&Math.abs(b.x-k.x)<1.4){addLog(`Сейв! ${k.short} спасает команду`);give(k);k.cd=.9}
+   else if((s.team===0&&b.x>=W)||(s.team===1&&b.x<=0)){if(s.out==="goal"){m.score[s.team]++;addLog(`ГОООЛ! ${s.by.short} забивает — ${m.score[0]}:${m.score[1]}`,"g");m.wait=2.2;goalFX(s.team);kickoff(1-s.team)}else{addLog("Мимо ворот!");const g=gk(1-s.team);g.x=g.team?W-3:3;g.y=H/2;give(g);g.cd=1}}
+   else if(s.out==="save"&&k&&((s.team===0&&b.x>k.x+2)||(s.team===1&&b.x<k.x-2)))give(k)}
+  else{let best=null,bd=1e9;for(const p of m.P){if(p.off||p.cd>0)continue;const d=dist(p,b);const r=b.pass&&b.pass.to===p?1.9:1.2;if(d<r&&d<bd){if(b.pass&&p.team!==b.pass.from.team){if(b.pass.tried.has(p))continue;b.pass.tried.add(p);if(Math.random()>.55)continue}bd=d;best=p}}
+   if(best)give(best);
+   if(b.y<0||b.y>H){const t=1-b.last;let n=null,nd=1e9;for(const p of m.P)if(p.team===t&&!p.off&&p.pos!=="GK"){const d=dist(p,b);if(d<nd){nd=d;n=p}}b.y=clamp(b.y,.5,H-.5);n.x=b.x;n.y=b.y;give(n);m.wait=.5;addLog("Аут")}
+   else if(b.x<0||b.x>W){const t=b.x<0?0:1;const g=gk(t);g.x=t?W-3:3;g.y=H/2;give(g);g.cd=1;m.wait=.5}
+   else if(Math.hypot(b.vx,b.vy)<1.5&&!best)b.pass=null}}}
+function goalFX(team){const m=match;m.flashT=1.8;m.celebrate=2.2;m.celebTeam=team;SND.goal();if(team===0)confetti(180);const g=$("#goalfx");if(g){g.innerHTML=`<b>ГОООЛ!</b>`;setTimeout(()=>{if(g)g.innerHTML=""},1800)}}
+function finish(){const m=match;if(m.done)return;m.done=true;const[a,c]=m.score;const res=a>c?"w":a===c?"d":"l";const prize=(res==="w"?20:res==="d"?8:3)+a*2;
+ S.rec[res]++;addCoins(prize);addXP(res==="w"?30:res==="d"?15:8);SND.whistle(3);if(res==="w"){confetti(260);setTimeout(()=>SND.fanfare(),1200)}
+ addLog(`Финальный свисток! ${a}:${c}. Награда ${money(prize)}`,"g");
+ m.finalHTML=`<div class="legend" style="font-size:20px;text-align:center">${res==="w"?"ПОБЕДА!":res==="d"?"Ничья":"Поражение"} ${a}:${c} · +${money(prize)}</div><div class="row" style="justify-content:center"><button class="btn green" data-newmatch>Новый матч</button><button class="btn" data-gtab="packs">Открыть пак</button></div>`;
+ const el=$("#mstatus");if(el)el.innerHTML=m.finalHTML}
+function runLoop(mm){let lt=0;const loop=t=>{if(match!==mm||mm.dead)return;const real=Math.min(.05,(t-(lt||t))/1000);lt=t;
+  if(!mm.paused&&!mm.done)for(let i=0;i<mm.speed;i++)tick(real);draw(real);
+  if(mm.mode==="play"){const bp=$("#bp"),bs=$("#bs");if(bp){const has=mm.ball.owner&&mm.ball.owner===mm.ctrl;const t1=has?"ПАС":"СМЕНА",t2=has?"УДАР":"ОТБОР";if(bp.textContent!==t1){bp.textContent=t1;bs.textContent=t2;bs.style.background=has?"var(--gold)":"var(--pink)";bs.style.color=has?"#3a2400":"#fff"}}}
+  const sc=$("#sc");if(sc){sc.textContent=`${mm.score[0]} : ${mm.score[1]}`;$("#mn").textContent=`${Math.min(90,Math.floor(mm.min))}′ · ${mm.phase==="first"?"1-й тайм":"2-й тайм"}`}
+  requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+function draw(dt){if(G3)draw3D(dt);else draw2D(dt)}
+function draw2D(dt){const cv=$("#field");if(!cv)return;const m=match;const dpr=Math.min(2,devicePixelRatio||1);const w=cv.clientWidth;const pad=8,FW=W+pad*2,FH=H+pad*2;
+ if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(w*FH/FW*dpr)}const x=cv.getContext("2d");const s=cv.width/FW;x.setTransform(s,0,0,s,pad*s,pad*s);
+ // stands & crowd
+ x.fillStyle="#0b0f2e";x.fillRect(-pad,-pad,FW,FH);const t=performance.now()/300;
+ for(const [a,b2,c] of m.crowd){let cx,cy;const side=Math.floor(c*4);if(side<2){cx=-pad+a*FW;cy=side?H+1+b2*(pad-2):-pad+1+b2*(pad-2)}else{cx=side===2?-pad+1+b2*(pad-2):W+1+b2*(pad-2);cy=-pad+a*FH}
+  x.fillStyle=["#ff2e93","#22e4ff","#ffc83d","#ffffff","#74acdf"][Math.floor(c*5)];x.globalAlpha=.55+.45*Math.sin(t+c*20)*(m.flashT>0?1:.3);x.beginPath();x.arc(cx,cy+(m.flashT>0?Math.sin(t*3+c*9)*.6:0),.55,0,7);x.fill()}
+ x.globalAlpha=1;
+ for(let i=0;i<12;i++){x.fillStyle=i%2?"#1f9a53":"#23ad5d";x.fillRect(i*W/12,0,W/12+.1,H)}
+ const lg=x.createRadialGradient(W/2,H/2,5,W/2,H/2,70);lg.addColorStop(0,"#ffffff18");lg.addColorStop(1,"#00000030");x.fillStyle=lg;x.fillRect(0,0,W,H);
+ x.strokeStyle="#ffffffd0";x.lineWidth=.35;x.strokeRect(0,0,W,H);x.beginPath();x.moveTo(W/2,0);x.lineTo(W/2,H);x.stroke();x.beginPath();x.arc(W/2,H/2,9.15,0,7);x.stroke();
+ x.strokeRect(0,H/2-20.16,16.5,40.32);x.strokeRect(W-16.5,H/2-20.16,16.5,40.32);x.strokeRect(0,H/2-9.16,5.5,18.32);x.strokeRect(W-5.5,H/2-9.16,5.5,18.32);
+ x.fillStyle="#fff";x.fillRect(-2,H/2-3.66,2,7.32);x.fillRect(W,H/2-3.66,2,7.32);
+ const oc=S.opp.mode==="club"?CLUBS[S.opp.club].c:["#ff2e93","#fff"];let c1=oc[0];if(/^#(e9eef7|ffffff|74acdf)/i.test(c1))c1=/74acdf/i.test(c1)?"#ffc83d":"#f2f2f2";
+ const K=[["#74acdf","#ffffff"],[c1,oc[1]]];const PR=cv.clientWidth<600?2.1:1.6;
+ for(const p of m.P){if(p.off)continue;x.fillStyle="#0006";x.beginPath();x.ellipse(p.x+.3,p.y+.9,1.4,.7,0,0,7);x.fill()}
+ for(const p of m.P){if(p.off)continue;const body=p.pos==="GK"?(p.team?"#222":"#ff7a1a"):K[p.team][0];
+  if(m.mode==="play"&&p===m.ctrl){x.beginPath();x.arc(p.x,p.y,2.6,0,7);x.strokeStyle="#9dff3a";x.lineWidth=.45;x.stroke();x.beginPath();x.moveTo(p.x,p.y-3.6);x.lineTo(p.x-.9,p.y-4.8);x.lineTo(p.x+.9,p.y-4.8);x.fillStyle="#9dff3a";x.fill()}
+  x.beginPath();x.arc(p.x,p.y,PR,0,7);x.fillStyle=body;x.fill();x.lineWidth=.3;x.strokeStyle=p.id==="platon"?"#ffc83d":K[p.team][1]==="#ffffff"?"#0b0f2e":K[p.team][1];x.stroke();
+  x.fillStyle=/^#(f|e|d|c)/i.test(body)?"#111":"#fff";x.font=`bold ${PR}px 'Exo 2',sans-serif`;x.textAlign="center";x.textBaseline="middle";x.fillText(p.id==="platon"?"10":p.num,p.x,p.y+.05);
+  if(p.yc){x.fillStyle="#ffd400";x.fillRect(p.x+1,p.y-2.2,.7,1)}
+  if(p===m.ball.owner||p.id==="platon"||(m.mode==="play"&&p===m.ctrl)){x.font=`bold ${PR*1.1}px 'Exo 2',sans-serif`;const tw=x.measureText(p.short).width+1;x.fillStyle="#000a";x.fillRect(p.x-tw/2,p.y-PR*2.9,tw,PR*1.4);x.fillStyle=p.id==="platon"?"#ffc83d":"#fff";x.fillText(p.short,p.x,p.y-PR*2.2)}}
+ const b=m.ball;x.fillStyle="#0007";x.beginPath();x.ellipse(b.x+.3,b.y+.5,.8,.45,0,0,7);x.fill();
+ if(b.shot){x.strokeStyle="#ffffff55";x.lineWidth=.6;x.beginPath();x.moveTo(b.x,b.y);x.lineTo(b.x-b.vx*.06,b.y-b.vy*.06);x.stroke()}
+ x.beginPath();x.arc(b.x,b.y,PR*.6,0,7);x.fillStyle="#fff";x.fill();x.strokeStyle="#111";x.lineWidth=.18;x.stroke();x.fillStyle="#111";x.beginPath();x.arc(b.x,b.y,.28,0,7);x.fill();
+ if(m.flashT>0)m.flashT-=dt}
+function matchHTML(){const m=match;const oc=S.opp.mode==="club"?crest(S.opp.club,28):"";return`<div class="section"><div class="panel">
+ <div class="scoreboard"><div class="tm"><span style="width:28px">${flag("Аргентина")}</span><b>${esc(m.names[0])}</b></div><div><div class="sc num" id="sc">0 : 0</div><div class="mn num" id="mn">0′</div></div><div class="tm r">${oc}<b>${esc(m.names[1])}</b></div></div>
+ <div class="fieldwrap"><div class="f3" id="f3"></div><div class="goalfx" id="goalfx"></div></div>
+ ${m.mode==="watch"?`<div class="row"><button class="btn dark sm" data-pause>${m.paused?"Продолжить":"Пауза"}</button>${[1,2,4,8].map(v=>`<button class="chip ${m.speed===v?"on":""}" data-spd="${v}">×${v}</button>`).join("")}<button class="btn dark sm" data-cam>Камера</button><button class="btn dark sm" data-quit>Выйти</button></div>`:
+ `<div class="ctrls"><div class="joy" id="joy"><i id="knob"></i></div><div class="row"><button class="abtn" style="background:var(--cyan);color:#04122b" id="bp">СМЕНА</button><button class="abtn" style="background:var(--pink);color:#fff" id="bs">ОТБОР</button></div></div>
+  <div class="row"><button class="btn dark sm" data-cam>Камера</button><button class="btn dark sm" data-quit>Выйти</button></div><p class="muted" style="margin:0;font-size:13px;font-weight:700">Твой игрок — с зелёной стрелкой. С мячом: «Пас» (X) и «Удар» (пробел). Без мяча: «Отбор» — подкат к сопернику (пробел или C), «Смена» — переключиться на другого игрока (X). Двигайся стрелками или WASD.</p>`}
+ <div id="mstatus"></div><div class="log" id="log"></div></div></div>`}
+function userAction(kind){const m=match;if(!m||m.mode!=="play"||m.done)return;const p=m.ctrl;if(!p)return;
+ if(m.ball.owner===p){if(kind==="shoot")shoot(p,H/2+inp().y*3.2);else if(kind==="pass"){pass(p,bestPass(p,inp()));SND.kick()}}else if(kind==="shoot"||kind==="tackle")slideTackle(p);else if(kind==="pass")switchPlayer()}
+const keys={};
+addEventListener("keydown",e=>{if(!match||match.mode!=="play")return;const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();keys[k]=true;
+ if(e.repeat)return;if(k===" "||k==="j")userAction("shoot");if(k==="x"||k==="k")userAction("pass");if(k==="c")userAction("tackle");updKeys()});
+addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false;updKeys()});
+function updKeys(){if(!match)return;const k=keys;match.input={x:(k.arrowright||k.d?1:0)-(k.arrowleft||k.a?1:0),y:(k.arrowdown||k.s?1:0)-(k.arrowup||k.w?1:0)}}
+function bindJoy(){const j=$("#joy");if(!j)return;const kn=$("#knob");let act=false;
+ const mv=e=>{const r=j.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const L=Math.hypot(dx,dy),mx=r.width/2-20;if(L>mx){dx=dx/L*mx;dy=dy/L*mx}kn.style.transform=`translate(${dx}px,${dy}px)`;match.input={x:dx/mx,y:dy/mx}};
+ j.addEventListener("pointerdown",e=>{act=true;j.setPointerCapture(e.pointerId);mv(e)});j.addEventListener("pointermove",e=>{if(act)mv(e)});
+ const end=()=>{act=false;kn.style.transform="";if(match)match.input={x:0,y:0}};j.addEventListener("pointerup",end);j.addEventListener("pointercancel",end);
+ $("#bp").addEventListener("pointerdown",e=>{e.preventDefault();userAction("pass")});$("#bs").addEventListener("pointerdown",e=>{e.preventDefault();userAction("shoot")})}
+
+/* ---------- 3D матч ---------- */
+let G3=null,G3fail=false;
+function inp(){const m=match;const i=m.input;if(G3&&G3.camMode==="behind")return{x:-i.y,y:i.x};return i}
+function mount3D(){const host=$("#f3");if(!host)return;if(!G3&&!G3fail){try{G3=init3D(match)}catch(e){G3fail=true;console.warn(e)}}
+ if(G3){if(G3.r.domElement.parentNode!==host)host.appendChild(G3.r.domElement)}else if(!$("#field"))host.innerHTML='<canvas class="field" id="field"></canvas>'}
+function dispose3D(){if(G3){try{G3.sc.traverse(o=>{if(o.geometry)o.geometry.dispose()});G3.r.dispose();G3.r.domElement.remove()}catch(e){}G3=null}}
+function canvasTex(w,h,fn){const c=document.createElement("canvas");c.width=w;c.height=h;fn(c.getContext("2d"),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t}
+function makeLabel(text,col){const t=canvasTex(256,64,(x,w,h)=>{x.fillStyle="rgba(5,8,30,.8)";x.beginPath();x.roundRect?x.roundRect(4,8,248,48,14):x.rect(4,8,248,48);x.fill();x.font="bold 34px 'Exo 2',Arial,sans-serif";x.fillStyle=col;x.textAlign="center";x.textBaseline="middle";x.fillText(text,128,33)});
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(6,1.5,1);s.renderOrder=10;return s}
+function makePlayer(p,kit,shorts,skin,hair){const T=THREE;const L=c=>new T.MeshLambertMaterial({color:c});const g=new T.Group();const b=new T.Group();g.add(b);
+ const legM=L(skin),sockM=L(kit),shM=L(shorts),kitM=L(kit);
+ const mkLeg=x=>{const pv=new T.Group();pv.position.set(x,1.25,0);const th=new T.Mesh(new T.BoxGeometry(.34,.7,.34),legM);th.position.y=-.35;const sk=new T.Mesh(new T.BoxGeometry(.36,.6,.36),sockM);sk.position.y=-.95;const bt=new T.Mesh(new T.BoxGeometry(.38,.18,.6),L(0x111111));bt.position.set(0,-1.2,.1);pv.add(th,sk,bt);b.add(pv);return pv};
+ const lL=mkLeg(-.22),lR=mkLeg(.22);
+ const sh=new T.Mesh(new T.BoxGeometry(.92,.42,.56),shM);sh.position.y=1.42;
+ const tor=new T.Mesh(new T.CylinderGeometry(.5,.4,1.15,10),kitM);tor.position.y=2.15;
+ const mkArm=x=>{const pv=new T.Group();pv.position.set(x,2.62,0);const a=new T.Mesh(new T.BoxGeometry(.22,.55,.24),kitM);a.position.y=-.28;const f=new T.Mesh(new T.BoxGeometry(.2,.45,.22),legM);f.position.y=-.75;pv.add(a,f);b.add(pv);return pv};
+ const aL=mkArm(-.64),aR=mkArm(.64);
+ const neck=new T.Mesh(new T.CylinderGeometry(.16,.18,.2,8),legM);neck.position.y=2.82;
+ const head=new T.Mesh(new T.SphereGeometry(.4,14,12),legM);head.position.y=3.15;
+ const hr=new T.Mesh(new T.SphereGeometry(.42,14,8,0,Math.PI*2,0,Math.PI*.5),L(hair));hr.position.set(0,3.2,-.03);
+ b.add(sh,tor,neck,head,hr);
+ if(p.id==="platon"){const cr=new T.Mesh(new T.TorusGeometry(.3,.08,6,12),new T.MeshBasicMaterial({color:0xffc83d}));cr.rotation.x=Math.PI/2;cr.position.y=3.75;b.add(cr)}
+ const sh2=new T.Mesh(new T.CircleGeometry(.9,16),new T.MeshBasicMaterial({color:0,transparent:true,opacity:.35,depthWrite:false}));sh2.rotation.x=-Math.PI/2;sh2.position.y=.03;g.add(sh2);
+ g.scale.setScalar(1.35);return{g,b,lL,lR,aL,aR,phase:Math.random()*6,yaw:p.team?-Math.PI/2:Math.PI/2,px:p.x,py:p.y}}
+function init3D(m){if(!window.THREE)throw new Error("no three");const T=THREE;
+ const r=new T.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.outputEncoding=T.sRGBEncoding;
+ const sc=new T.Scene();sc.background=new T.Color(0x0a1040);sc.fog=new T.Fog(0x0a1040,110,230);
+ const cam=new T.PerspectiveCamera(42,1.6,.5,500);
+ sc.add(new T.HemisphereLight(0xe8eeff,0x204020,.95));const dl=new T.DirectionalLight(0xffffff,.75);dl.position.set(-30,70,40);sc.add(dl);
+ const pt=canvasTex(1260,816,(x,w,h)=>{const k=12,ox=105,oy=68;x.fillStyle="#1d8c4b";x.fillRect(0,0,w,h);for(let i=0;i<14;i++){x.fillStyle=i%2?"#1f9a52":"#23a95b";x.fillRect(ox+i*W*k/14,oy,W*k/14+1,H*k)}
+  x.strokeStyle="#fff";x.lineWidth=4;const P=(a,b)=>[ox+a*k,oy+b*k];x.strokeRect(...P(0,0),W*k,H*k);x.beginPath();x.moveTo(...P(W/2,0));x.lineTo(...P(W/2,H));x.stroke();x.beginPath();x.arc(...P(W/2,H/2),9.15*k,0,7);x.stroke();
+  x.strokeRect(...P(0,H/2-20.16),16.5*k,40.32*k);x.strokeRect(...P(W-16.5,H/2-20.16),16.5*k,40.32*k);x.strokeRect(...P(0,H/2-9.16),5.5*k,18.32*k);x.strokeRect(...P(W-5.5,H/2-9.16),5.5*k,18.32*k);
+  x.fillStyle="#fff";[[11,H/2],[W-11,H/2],[W/2,H/2]].forEach(([a,b])=>{x.beginPath();x.arc(...P(a,b),5,0,7);x.fill()});
+  x.beginPath();x.arc(...P(11,H/2),9.15*k,-.93,.93);x.stroke();x.beginPath();x.arc(...P(W-11,H/2),9.15*k,Math.PI-.93,Math.PI+.93);x.stroke()});
+ const pitch=new T.Mesh(new T.PlaneGeometry(W+17.5,H+11.3),new T.MeshLambertMaterial({map:pt}));pitch.rotation.x=-Math.PI/2;sc.add(pitch);
+ const ground=new T.Mesh(new T.PlaneGeometry(400,400),new T.MeshLambertMaterial({color:0x14602f}));ground.rotation.x=-Math.PI/2;ground.position.y=-.05;sc.add(ground);
+ const white=new T.MeshLambertMaterial({color:0xffffff});
+ for(const s of[-1,1]){const gx=s*W/2;const gh=2.44*1.25,gw=3.66*1.15;for(const z of[-gw,gw]){const po=new T.Mesh(new T.CylinderGeometry(.14,.14,gh,8),white);po.position.set(gx,gh/2,z);sc.add(po)}
+  const cb=new T.Mesh(new T.CylinderGeometry(.14,.14,gw*2,8),white);cb.rotation.x=Math.PI/2;cb.position.set(gx,gh,0);sc.add(cb);
+  const net=new T.Mesh(new T.BoxGeometry(2.2,gh,gw*2,5,6,16),new T.MeshBasicMaterial({color:0xffffff,wireframe:true,transparent:true,opacity:.35}));net.position.set(gx+s*1.1,gh/2,0);sc.add(net)}
+ const crowd=canvasTex(1024,256,(x,w,h)=>{x.fillStyle="#141a4a";x.fillRect(0,0,w,h);const cs=["#74acdf","#ffffff","#ff2e93","#ffc83d","#22e4ff","#e04848","#9dff3a"];for(let i=0;i<5200;i++){x.fillStyle=cs[i%7];x.globalAlpha=.55+Math.random()*.45;x.fillRect(Math.random()*w,Math.random()*h,4,5)}x.globalAlpha=.25;x.fillStyle="#000";for(let y=0;y<h;y+=16)x.fillRect(0,y,w,3)});
+ const standM=new T.MeshLambertMaterial({map:crowd});
+ const adM=new T.MeshBasicMaterial({map:canvasTex(1024,64,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,0);g.addColorStop(0,"#2e7bff");g.addColorStop(.5,"#ff2e93");g.addColorStop(1,"#ffc83d");x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle="#fff";x.font="bold 40px 'Russo One',Arial";x.textAlign="center";x.textBaseline="middle";for(let i=0;i<4;i++)x.fillText("ФУТБОЛМИР",w/8+i*w/4,h/2+2)})});
+ const mkStand=(len,px,pz,rotY)=>{const s=new T.Mesh(new T.PlaneGeometry(len,22),standM);s.position.set(px,9,pz);s.rotation.y=rotY;s.rotateX(-.75);sc.add(s)};
+ mkStand(W+40,0,-(H/2+16),0);mkStand(W+40,0,H/2+16,Math.PI);mkStand(H+30,-(W/2+17),0,Math.PI/2);mkStand(H+30,W/2+17,0,-Math.PI/2);
+ for(const[len,px,pz,ry]of[[W+10,0,-(H/2+5),0],[W+10,0,H/2+5,Math.PI],[H,-(W/2+7),0,Math.PI/2],[H,W/2+7,0,-Math.PI/2]]){const a=new T.Mesh(new T.BoxGeometry(len,1.4,.3),adM);a.position.set(px,.7,pz);a.rotation.y=ry;sc.add(a)}
+ for(const[sx,sz]of[[-1,-1],[1,-1],[-1,1],[1,1]]){const pole=new T.Mesh(new T.CylinderGeometry(.6,.9,40,6),new T.MeshLambertMaterial({color:0x667099}));pole.position.set(sx*(W/2+26),20,sz*(H/2+26));sc.add(pole);
+  const lamp=new T.Mesh(new T.BoxGeometry(7,4,1),new T.MeshBasicMaterial({color:0xfffbe0}));lamp.position.set(sx*(W/2+26),41,sz*(H/2+26));lamp.lookAt(0,0,0);sc.add(lamp)}
+ const oc=S.opp.mode==="club"?CLUBS[S.opp.club].c:["#ff2e93","#ffffff"];let c1=oc[0];if(/^#(e9eef7|ffffff|74acdf)/i.test(c1))c1=/74acdf/i.test(c1)?"#ffc83d":"#f2f2f2";
+ const bluish=h=>{const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b2=n&255;return b2>r+40&&b2>=g-20};if(bluish(c1))c1=bluish(oc[1])||/^#(f|e)/i.test(oc[1])?"#ffc83d":oc[1];
+ const kits=[["#2e7bff","#ffffff"],[c1,/^#(f|e)/i.test(c1)?"#1b2a6b":oc[1]]];
+ for(const p of m.P){const pl=PBY[p.id];let skin=SKIN[1],hair=HAIR[1];if(pl&&pl.look){const L=pl.look.split("").map(Number);skin=SKIN[(L[0]||2)-1];hair=HAIR[L[2]]||HAIR[0];if(L[1]===0)hair=shade(skin,.7)}else if(pl&&pl.special){skin=SKIN[0];hair=HAIR[2]}
+  const kit=p.pos==="GK"?(p.team?"#2b2b2b":"#ff7a1a"):kits[p.team][0];const shorts=p.pos==="GK"?"#111":p.team?kits[1][1]:"#111a40";
+  p.v=makePlayer(p,kit,shorts,skin,hair);sc.add(p.v.g);
+  p.v.lab=makeLabel(p.short,p.id==="platon"?"#ffc83d":"#ffffff");p.v.lab.visible=false;sc.add(p.v.lab)}
+ const ball=new T.Mesh(new T.SphereGeometry(.55,16,12),new T.MeshLambertMaterial({map:canvasTex(256,128,(x,w,h)=>{x.fillStyle="#fff";x.fillRect(0,0,w,h);x.fillStyle="#111";for(let i=0;i<10;i++){const cx=(i%5)*w/5+(i<5?0:w/10)+20,cy=i<5?h*.3:h*.72;x.beginPath();for(let k=0;k<5;k++){const a=k/5*Math.PI*2;x.lineTo(cx+Math.cos(a)*14,cy+Math.sin(a)*14)}x.fill()}})}));sc.add(ball);
+ const bsh=new T.Mesh(new T.CircleGeometry(.6,12),new T.MeshBasicMaterial({color:0,transparent:true,opacity:.4,depthWrite:false}));bsh.rotation.x=-Math.PI/2;bsh.position.y=.04;sc.add(bsh);
+ const ring=new T.Mesh(new T.RingGeometry(1.5,2,24),new T.MeshBasicMaterial({color:0x9dff3a,transparent:true,opacity:.9,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.06;sc.add(ring);
+ const arrow=new T.Mesh(new T.ConeGeometry(.55,1.1,4),new T.MeshBasicMaterial({color:0x9dff3a}));arrow.rotation.x=Math.PI;sc.add(arrow);
+ const oring=new T.Mesh(new T.RingGeometry(1.4,1.7,24),new T.MeshBasicMaterial({color:0xff4b6e,transparent:true,opacity:.75,depthWrite:false}));oring.rotation.x=-Math.PI/2;oring.position.y=.05;sc.add(oring);
+ return{r,sc,cam,ball,bsh,ring,arrow,oring,camMode:"side",cp:new T.Vector3(0,40,60),ct:new T.Vector3(),w:0,h:0}}
+function draw3D(dt){const g=G3,m=match;if(!g)return;const host=$("#f3");if(!host)return;const w=host.clientWidth;const h=Math.round(w*(w<600?.85:.56));
+ if(w!==g.w||h!==g.h){g.w=w;g.h=h;g.r.setSize(w,h,false);g.r.domElement.style.width="100%";g.r.domElement.style.height=h+"px";g.cam.aspect=w/h;g.cam.updateProjectionMatrix()}
+ dt=Math.max(dt,.001);const b=m.ball;const tnow=performance.now()/1000;
+ for(const p of m.P){const v=p.v;if(!v)continue;v.g.visible=!p.off;if(p.off){v.lab.visible=false;continue}
+  const dx=p.x-v.px,dy=p.y-v.py;const sp=Math.hypot(dx,dy)/dt;v.px=p.x;v.py=p.y;
+  let target=v.yaw;if(sp>.6)target=Math.atan2(dx,dy);else target=Math.atan2(b.x-p.x,b.y-p.y);
+  let dd=target-v.yaw;while(dd>Math.PI)dd-=Math.PI*2;while(dd<-Math.PI)dd+=Math.PI*2;v.yaw+=dd*Math.min(1,dt*10);
+  v.g.position.set(p.x-W/2,0,p.y-H/2);v.g.rotation.y=v.yaw;
+  const amp=Math.min(1,sp/6);v.phase+=dt*(4+sp*1.4);const s=Math.sin(v.phase)*amp;
+  const sl=Math.max(p.slide||0,p.anim||0);
+  if(sl>0){v.b.rotation.x=-1.1;v.b.position.y=-.9;v.lL.rotation.x=-1.3;v.lR.rotation.x=-1.1;v.aL.rotation.x=v.aR.rotation.x=-2}
+  else{v.b.rotation.x=amp*.15;v.b.position.y=Math.abs(s)*.12;v.lL.rotation.x=s*.9;v.lR.rotation.x=-s*.9;v.aL.rotation.x=-s*.8;v.aR.rotation.x=s*.8}
+  if(p.pos==="GK"&&b.shot&&b.shot.k===p&&Math.abs(b.x-p.x)<10){v.aL.rotation.z=-2.6;v.aR.rotation.z=2.6}else{v.aL.rotation.z=v.aR.rotation.z=0}
+  if(m.celebrate>0&&p.team===m.celebTeam){v.aL.rotation.z=-2.8;v.aR.rotation.z=2.8;v.b.position.y=Math.abs(Math.sin(tnow*9+p.num))*.8}
+  const show=p===b.owner||p.id==="platon"||(m.mode==="play"&&p===m.ctrl);v.lab.visible=show;if(show)v.lab.position.set(p.x-W/2,6.1,p.y-H/2)}
+ const bh=b.owner?.55:(b.h||0)+.55;g.ball.position.set(b.x-W/2,bh,b.y-H/2);g.bsh.position.set(b.x-W/2,.04,b.y-H/2);
+ g.ball.rotation.z-=dt*(b.vx||0)*.6;g.ball.rotation.x+=dt*(b.vy||0)*.6;if(b.owner)g.ball.rotation.x+=dt*6;
+ const c=m.mode==="play"?m.ctrl:null;g.ring.visible=g.arrow.visible=!!c&&!c.off;if(c){g.ring.position.set(c.x-W/2,.06,c.y-H/2);g.arrow.position.set(c.x-W/2,5.2+Math.sin(tnow*6)*.3,c.y-H/2);g.arrow.rotation.y+=dt*3}
+ const o=b.owner;g.oring.visible=!!o&&o!==c;if(o)g.oring.position.set(o.x-W/2,.05,o.y-H/2);g.oring.material.color.set(o&&o.team===0?0x22e4ff:0xff4b6e);
+ const bx=b.x-W/2,bz=b.y-H/2;const narrow=w<600;
+ if(g.camMode==="side"){const tx=clamp(bx,narrow?-40:-34,narrow?40:34);g.cp.set(tx,narrow?27:30,(narrow?38:56)+bz*.2);g.ct.set(tx,0,bz*.45+2)}
+ else{const tx=clamp(bx,-W/2+8,W/2-6);g.cp.set(tx-24,narrow?17:14,bz*.7);g.ct.set(tx+16,0,bz*.7)}
+ if(!g.look){g.look=g.ct.clone();g.cam.position.copy(g.cp)}const k=1-Math.exp(-dt*4);g.cam.position.lerp(g.cp,k);g.look.lerp(g.ct,k);g.cam.lookAt(g.look);
+ g.r.render(g.sc,g.cam)}
+function slideTackle(p){const m=match;if((p.slide||0)>0||(p.stun||0)>0)return;const tg=m.ball.owner&&m.ball.owner.team!==p.team?m.ball.owner:m.ball;const dx=tg.x-p.x,dy=tg.y-p.y,L=Math.hypot(dx,dy)||1;
+ p.slide=.42;p.sdx=dx/L;p.sdy=dy/L;p.tackled=false;SND.swoosh()}
+function switchPlayer(){const m=match;const b=m.ball;const c=m.P.filter(p=>p.team===0&&!p.off&&p.pos!=="GK"&&p!==m.ctrl).sort((a,z)=>dist(a,b)-dist(z,b))[0];if(c){m.ctrl=c;m.lock=1.2;SND.pop()}}
+
+/* --- mini games --- */
+function gMini(){if(mini==="pen")return penHTML();if(mini==="juggle")return jugHTML();if(mini==="quiz")return quizHTML();
+ return`<div class="section"><h2>Мини-игры</h2><p class="muted" style="margin:0;font-weight:700">Зарабатывай деньги на трансферы и паки. Играть можно сколько угодно раз.</p><div class="tiles">
+ ${tile("g-pack","match","Серия пенальти",`${money(2)} за каждый гол`,"data-mini=\"pen\"")}
+ ${tile("g-mini","mini","Набивание мяча",`${money(1)} за каждые 3 касания`,"data-mini=\"juggle\"")}
+ ${tile("g-search","search","Викторина",`Угадай клуб. Бонус ${money(5)}`,"data-mini=\"quiz\"")}</div></div>`}
+let pen={n:0,g:0,busy:false,hist:[]};
+const KEEPER='<svg viewBox="0 0 40 80" preserveAspectRatio="none" style="width:100%;height:100%"><circle cx="20" cy="10" r="8" fill="#eab996"/><path d="M6 22h28l2 30H4z" fill="#ff7a1a"/><path d="M6 22L-2 8M34 22l8-14" stroke="#ff7a1a" stroke-width="6" stroke-linecap="round"/><circle cx="-2" cy="8" r="4" fill="#9dff3a"/><circle cx="42" cy="8" r="4" fill="#9dff3a"/><path d="M8 52h10v26H8zM22 52h10v26H22z" fill="#111"/></svg>';
+function penHTML(){return`<div class="section"><div class="panel"><div class="shead"><h2>Серия пенальти</h2><button class="back" data-mini="">Назад</button></div>
+ <div class="row">${[0,1,2,3,4].map(i=>`<span style="width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:${pen.hist[i]===undefined?"#ffffff22":pen.hist[i]?"var(--good)":"var(--bad)"}">${pen.hist[i]===undefined?i+1:pen.hist[i]?"✓":"✕"}</span>`).join("")}<span class="muted" id="penst" style="font-weight:900">Выбери угол и бей!</span></div>
+ <div style="padding-bottom:46px;position:relative;overflow:hidden"><div class="goal" id="goal">${[0,1,2,3,4,5].map(i=>`<button data-shot="${i}" aria-label="Угол ${i+1}">◎</button>`).join("")}<div class="keeper" id="keeper">${KEEPER}</div><div class="pball" id="pball"></div></div></div>
+ <div id="penres"></div></div></div>`}
+function penShot(i){if(pen.busy||pen.n>=5)return;pen.busy=true;const k=Math.floor(Math.random()*6);const col=i%3,row=Math.floor(i/3),kc=k%3,kr=Math.floor(k/3);
+ SND.kick();const kp=$("#keeper"),bl=$("#pball");kp.style.transform=`translate(${(kc-1)*200}%,${kr?0:-28}%) rotate(${(kc-1)*40}deg)`;bl.style.left=`${16.6+col*33.3}%`;bl.style.bottom=`${row?18:62}%`;bl.style.transform="scale(.7)";
+ const saved=(k===i&&Math.random()<.85)||Math.random()<.06;
+ setTimeout(()=>{pen.n++;pen.hist.push(!saved);if(!saved){pen.g++;SND.goal();confetti(60)}else SND.boom();
+  setTimeout(()=>{pen.busy=false;if(pen.n>=5){const pr=pen.g*2;addCoins(pr);addXP(pen.g*2);const res=`<div class="legend" style="text-align:center;font-size:18px">Забито ${pen.g} из 5 · +${money(pr)}</div><div class="row" style="justify-content:center;margin-top:10px"><button class="btn green" data-mini="pen">Ещё серия</button></div>`;pen={n:0,g:0,busy:false,hist:pen.hist};render(true);$("#penres").innerHTML=res;pen.hist=[]}else render(true)},800)},380)}
+let jug=null,jugTok=0;
+function jugHTML(){return`<div class="section"><div class="panel"><div class="shead"><h2>Набивание мяча</h2><button class="back" data-mini="">Назад</button></div>
+ <div class="muted" id="jst" style="font-weight:900">Жми на мяч, чтобы подбросить его. Не дай упасть!</div><canvas id="jc" class="field" style="aspect-ratio:3/4;max-width:420px;margin:0 auto"></canvas><div id="jres"></div></div></div>`}
+function startJug(){const cv=$("#jc");if(!cv)return;const w=cv.clientWidth,h=w*4/3;cv.width=w;cv.height=h;jug={x:w/2,y:h*.35,vx:0,vy:0,hits:0,alive:true,started:false,rot:0,pops:[]};const tok=++jugTok;
+ cv.addEventListener("pointerdown",e=>{if(!jug.alive)return;const r=cv.getBoundingClientRect();const px=e.clientX-r.left,py=e.clientY-r.top;if(Math.hypot(px-jug.x,py-jug.y)<50){jug.started=true;jug.vy=-(h*.95);jug.vx=(jug.x-px)*6+(Math.random()-.5)*w*.5;jug.hits++;jug.pops.push({x:jug.x,y:jug.y,t:1,n:jug.hits});SND.kick();if(jug.hits%10===0){confetti(50);SND.coin()}$("#jst").textContent=`Касаний: ${jug.hits}`}});
+ let lt=0;const fr=t=>{if(tok!==jugTok||!$("#jc")||!jug)return;const dt=Math.min(.03,(t-(lt||t))/1000);lt=t;const c=cv.getContext("2d");
+  if(jug.started&&jug.alive){jug.vy+=h*1.7*dt;jug.x+=jug.vx*dt;jug.y+=jug.vy*dt;jug.rot+=jug.vx*dt*.05;if(jug.x<24||jug.x>w-24){jug.vx*=-1;jug.x=clamp(jug.x,24,w-24)}if(jug.y<24){jug.y=24;jug.vy=Math.abs(jug.vy)*.3}
+   if(jug.y>h+30){jug.alive=false;const pr=Math.floor(jug.hits/3);addCoins(pr);addXP(Math.min(20,jug.hits));$("#jres").innerHTML=`<div class="legend" style="text-align:center;font-size:18px">${jug.hits} касаний · +${money(pr)}</div><div class="row" style="justify-content:center;margin-top:10px"><button class="btn green" data-mini="juggle">Ещё раз</button></div>`}}
+  const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,"#0b0f2e");g.addColorStop(.7,"#1b2a8a");g.addColorStop(.7,"#1f9a53");g.addColorStop(1,"#23ad5d");c.fillStyle=g;c.fillRect(0,0,w,h);
+  c.fillStyle="#fff";c.font=`${w*.3}px 'Russo One',sans-serif`;c.textAlign="center";c.globalAlpha=.15;c.fillText(jug.hits,w/2,h*.45);c.globalAlpha=1;
+  jug.pops=jug.pops.filter(p=>(p.t-=dt*1.5)>0);for(const p of jug.pops){c.globalAlpha=p.t;c.fillStyle="#ffc83d";c.font="bold 26px 'Exo 2',sans-serif";c.fillText("+1",p.x,p.y-60*(1-p.t)-30)}c.globalAlpha=1;
+  c.fillStyle="#0005";c.beginPath();c.ellipse(jug.x,h*.93,22*(1-jug.y/h*.4),6,0,0,7);c.fill();
+  c.save();c.translate(jug.x,jug.y);c.rotate(jug.rot);c.beginPath();c.arc(0,0,24,0,7);c.fillStyle="#fff";c.fill();c.lineWidth=2;c.strokeStyle="#111";c.stroke();c.fillStyle="#111";c.beginPath();for(let i=0;i<5;i++){const a=i/5*Math.PI*2-Math.PI/2;c.lineTo(Math.cos(a)*9,Math.sin(a)*9)}c.fill();c.restore();
+  if(!jug.started){c.fillStyle="#fff";c.font="bold 18px 'Exo 2',sans-serif";c.fillText("Жми на мяч!",w/2,jug.y+60)}
+  if(jug.alive||jug.pops.length)requestAnimationFrame(fr)};requestAnimationFrame(fr)}
+let quiz=null;
+function newQuiz(){const R=Math.random;const ps=PLAYERS.filter(p=>!p.special).sort(()=>R()-.5).slice(0,8);quiz={i:0,ok:0,qs:ps.map(p=>({p,opts:[p.c,...Object.keys(CLUBS).filter(k=>k!==p.c&&k!=="arg").sort(()=>R()-.5).slice(0,3)].sort(()=>R()-.5)})),ans:null}}
+function quizHTML(){if(!quiz)newQuiz();
+ if(quiz.i>=quiz.qs.length){const pr=quiz.ok+(quiz.ok===quiz.qs.length?5:0);if(!quiz.paid){quiz.paid=true;addCoins(pr);addXP(quiz.ok*2);if(quiz.ok>=6)confetti(150)}
+  return`<div class="section"><div class="panel" style="text-align:center"><h2>Итог: ${quiz.ok} из ${quiz.qs.length}</h2><div class="legend" style="font-size:18px">+${money(pr)}</div><div class="row" style="justify-content:center"><button class="btn green" data-mini="quiz">Ещё раз</button><button class="btn dark" data-mini="">Все мини-игры</button></div></div></div>`}
+ const q=quiz.qs[quiz.i];
+ return`<div class="section"><div class="panel"><div class="shead"><h2>Викторина</h2><button class="back" data-mini="">Назад</button></div>
+ <div class="row"><span class="chip">Вопрос ${quiz.i+1} из ${quiz.qs.length}</span><span class="chip" style="background:var(--good);color:#00361c;border-color:var(--good)">Верно ${quiz.ok}</span></div>
+ <div style="display:grid;grid-template-columns:minmax(0,150px) 1fr;gap:16px;align-items:center"><div>${card(q.p,{noclick:true,nofav:true})}</div><h2>В каком клубе играет ${esc(q.p.n)}?</h2></div>
+ <div class="quizopts">${q.opts.map(k=>{let c="";if(quiz.ans){if(k===q.p.c)c="ok";else if(k===quiz.ans)c="no"}return`<button class="${c}" data-qa="${k}">${crest(k,34)}<span>${CLUBS[k].n}</span></button>`}).join("")}</div>
+ ${quiz.ans?`<button class="btn green" data-qnext>Дальше</button>`:""}</div></div>`}
+
+/* --- stock --- */
+const INV=Object.keys(CLUBS).filter(k=>k!=="arg");
+const basePrice=id=>+(4+CLUBS[id].tr.reduce((s,[,k])=>s+k,0)*.35).toFixed(2);
+let lastMove={};
+function invTick(n=1){for(let t=0;t<n;t++)for(const id of INV){const old=S.prices[id]??basePrice(id);let p=old*(1+(Math.random()-.5)*.06+(id==="mia"?.006:0));p=clamp(p,basePrice(id)*.3,basePrice(id)*4);S.prices[id]=+p.toFixed(2);lastMove[id]=S.prices[id]>=old?1:-1;(S.hist[id]=S.hist[id]||[]).push(S.prices[id]);if(S.hist[id].length>30)S.hist[id].shift()}}
+(function(){const now=Date.now();if(!S.last)invTick(12);else{const n=Math.min(200,Math.floor((now-S.last)/8000));if(n)invTick(n)}S.last=now;try{localStorage.setItem("fm2",JSON.stringify(S))}catch(e){}})();
+setInterval(()=>{invTick(1);S.last=Date.now();save();if(nav.tab==="game"&&gsub==="invest"&&!document.querySelector(".modal,.opening"))render(true)},8000);
+function spark(a){if(!a||a.length<2)return"";const mn=Math.min(...a),mx=Math.max(...a),r=mx-mn||1;const pts=a.map((v,i)=>`${(i/(a.length-1)*90).toFixed(1)},${(30-(v-mn)/r*26).toFixed(1)}`).join(" ");const up=a[a.length-1]>=a[0];const col=up?"#2bf08a":"#ff4b6e";
+ return`<svg width="90" height="34" viewBox="0 0 90 34" aria-hidden="true"><polygon points="0,34 ${pts} 90,34" fill="${col}" opacity=".18"/><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="90" cy="${(30-(a[a.length-1]-mn)/r*26).toFixed(1)}" r="3" fill="${col}"/></svg>`}
+function gInvest(){const tot=INV.reduce((s,id)=>s+(S.inv[id]||0)*S.prices[id],0);const tk=INV.map(id=>{const h=S.hist[id]||[];const ch=h.length>1?(S.prices[id]/h[h.length-2]-1)*100:0;return`<span>${CLUBS[id].s} <span class="${ch>=0?"up":"down"}">${money(S.prices[id])} ${ch>=0?"▲":"▼"}${Math.abs(ch).toFixed(1)}%</span></span>`}).join("");
+ return`<div class="section"><div class="shead"><h2>Биржа клубов</h2><span class="chip" style="background:#0aa37f;border-color:#0aa37f">Цены меняются каждые 8 секунд</span></div>
+ <div class="ticker"><div class="tk">${tk}${tk}</div></div>
+ <div class="port"><div><small>Мои акции</small><b class="num">${money(tot)}</b></div><div><small>Свободные деньги</small><b class="num" style="color:var(--gold)">${money(S.coins)}</b></div><div><small>Всего</small><b class="num">${money(tot+S.coins)}</b></div></div>
+ <p class="muted" style="margin:0;font-weight:700">Покупай акции, когда цена падает, и продавай, когда растёт. Разница — твоя прибыль!</p>
+ <div class="list">${INV.map(id=>{const p=S.prices[id];const h=S.hist[id]||[];const ch=h.length>1?(p/h[h.length-2]-1)*100:0;const own=S.inv[id]||0;
+  return`<div class="stk ${lastMove[id]>0?"flashup":lastMove[id]<0?"flashdn":""}">${crest(id,38)}<span class="grow"><b>${CLUBS[id].n}</b><small class="muted num" style="font-weight:800">${own?`У тебя ${own} шт. · ${money(own*p)}`:"Нет акций"}</small></span><span class="pr num">${money(p)}<br><small class="${ch>=0?"up":"down"}">${ch>=0?"▲":"▼"} ${Math.abs(ch).toFixed(1)}%</small></span>
+  <span class="row acts">${spark(h)}<button class="btn sm green" data-ib="${id}" ${S.coins>=p?"":"disabled"}>Купить</button><button class="btn sm pink" data-is="${id}" ${own?"":"disabled"}>Продать</button></span></div>`}).join("")}</div></div>`}
+
+/* ---------- render ---------- */
+function render(keep){renderTabs();renderHUD();const v=nav.view;const app=$("#app");const y=scrollY;
+ const html=v.name==="home"?viewHome():v.name==="search"?viewSearch():v.name==="player"?viewPlayer():v.name==="club"?viewClub():v.name==="favs"?viewFavs():v.name==="game"?viewGame():viewRating();
+ const qf=document.activeElement&&document.activeElement.id;app.innerHTML=html;if(keep)scrollTo(0,y);
+ const q=$("#q");if(q){q.addEventListener("input",e=>{nav.view.q=e.target.value;$("#results").innerHTML=resultsHTML(e.target.value)});if(qf==="q"){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
+ const mqi=$("#mq");if(mqi){mqi.addEventListener("input",e=>{mq=e.target.value;const pos=e.target.selectionStart;render(true);const n=$("#mq");n.focus();n.setSelectionRange(pos,pos)})}
+ const nx=$("#next");if(nx)nx.onclick=()=>{nav.view.slide=1;SND.swoosh();render();scrollTo(0,0)};
+ const bc=$("#bigcard");if(bc){const cw=bc.querySelector(".cardw");bc.addEventListener("pointermove",e=>{const r=bc.getBoundingClientRect();const px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;cw.style.transform=`rotateY(${px*22}deg) rotateX(${-py*22}deg)`});bc.addEventListener("pointerleave",()=>cw.style.transform="")}
+ if(match&&$("#f3")){mount3D();bindJoy();if(!match.log.length)addLog("Стартовый свисток!");else{$("#log").innerHTML=match.log.slice(0,40).map(l=>`<div class="${l.c}">${esc(l.t)}</div>`).join("");if(match.finalHTML)$("#mstatus").innerHTML=match.finalHTML}}
+ if(v.name==="game"&&gsub==="mini"&&mini==="juggle")startJug()}
+document.addEventListener("click",e=>{
+ const t=e.target.closest("[data-tab]");if(t){setTab(t.dataset.tab);return}
+ const gt=e.target.closest("[data-gtab]");if(gt){const k=gt.dataset.gtab;if(nav.tab!=="game"){nav.tab="game";stack.length=0;nav.view={name:"game"}}gsub=k||null;mini=null;stopMatch();render();scrollTo(0,0);SND.pop();return}
+ const h=e.target.closest("[data-fav]");if(h){toggleFav(h.dataset.fav);render(true);return}
+ const p=e.target.closest("[data-player]");if(p){SND.pop();go({name:"player",id:p.dataset.player,slide:0});return}
+ const c=e.target.closest("[data-club]");if(c){SND.pop();go({name:"club",id:c.dataset.club});return}
+ if(e.target.closest("[data-back]")){back();return}
+ const d=e.target.closest("[data-q],[data-lg],[data-slot],[data-form],[data-auto],[data-buy],[data-sell],[data-omode],[data-oclub],[data-start],[data-pause],[data-cam],[data-spd],[data-quit],[data-newmatch],[data-mini],[data-shot],[data-qa],[data-qnext],[data-ib],[data-is],[data-pack],[data-daily]");if(!d)return;const ds=d.dataset;
+ if(ds.q!==undefined){nav.view.q=ds.q;render()}
+ else if(ds.lg){ratingLg=ds.lg;render(true)}
+ else if(ds.slot){const[w,i]=ds.slot.split(":");openPicker(w,+i)}
+ else if(ds.form){const[w,f]=ds.form.split(":");const lu=w==="me"?S.lineup:S.opp;lu.f=f;if(w==="me")autoFill(lu,S.squad);save();render(true)}
+ else if(ds.auto){if(ds.auto==="me")autoFill(S.lineup,S.squad);else autoFill(S.opp,PLAYERS.filter(p=>!p.special).sort(()=>Math.random()-.5).slice(0,40).map(p=>p.id));save();SND.pop();render(true)}
+ else if(ds.buy){const p=PBY[ds.buy];if(S.coins>=price(p)){S.squad.push(p.id);addCoins(-price(p));addXP(5);SND.fanfare();confetti(p.r>=87?140:50);toast(`${p.n} теперь в твоей команде!`);render(true)}}
+ else if(ds.sell){const p=PBY[ds.sell];S.squad=S.squad.filter(x=>x!==p.id);S.lineup.slots=S.lineup.slots.map(x=>x===p.id?null:x);addCoins(Math.round(price(p)*.7));toast(`${p.n} продан`);render(true)}
+ else if(ds.omode){S.opp.mode=ds.omode;if(ds.omode==="custom"&&!S.opp.slots.some(Boolean))autoFill(S.opp,PLAYERS.filter(p=>!p.special).sort(()=>Math.random()-.5).slice(0,40).map(p=>p.id));save();render(true)}
+ else if(ds.oclub){S.opp.club=ds.oclub;save();SND.pop();render(true)}
+ else if(ds.start)startMatch(ds.start);
+ else if(ds.cam!==undefined){if(G3){G3.camMode=G3.camMode==="side"?"behind":"side";toast(G3.camMode==="side"?"Камера сбоку":"Камера сзади")}}
+ else if(ds.pause!==undefined){match.paused=!match.paused;d.textContent=match.paused?"Продолжить":"Пауза"}
+ else if(ds.spd){match.speed=+ds.spd;document.querySelectorAll("[data-spd]").forEach(b=>b.classList.toggle("on",b===d))}
+ else if(ds.quit!==undefined||ds.newmatch!==undefined){stopMatch();render(true)}
+ else if(ds.mini!==undefined){mini=ds.mini||null;if(mini==="quiz")newQuiz();pen={n:0,g:0,busy:false,hist:[]};SND.pop();render(true)}
+ else if(ds.shot)penShot(+ds.shot);
+ else if(ds.qa){if(quiz.ans)return;quiz.ans=ds.qa;if(ds.qa===quiz.qs[quiz.i].p.c){quiz.ok++;SND.coin()}else SND.boom();render(true)}
+ else if(ds.qnext!==undefined){quiz.i++;quiz.ans=null;render(true)}
+ else if(ds.ib){const p=S.prices[ds.ib];if(S.coins>=p){S.inv[ds.ib]=(S.inv[ds.ib]||0)+1;addCoins(-p);SND.pop();render(true)}}
+ else if(ds.is){if(S.inv[ds.is]){S.inv[ds.is]--;addCoins(S.prices[ds.is]);render(true)}}
+ else if(ds.pack)openPack(ds.pack);
+ else if(ds.daily!==undefined){if(S.daily===DAY)return;S.daily=DAY;const v=15+Math.floor(Math.random()*16);addCoins(v);addXP(10);confetti(200);SND.fanfare();toast(`Сундук дня: +${money(v)}!`);render(true)}});
+$("#mute").addEventListener("click",()=>{S.sound=!S.sound;save()});
+render();
+</script>
+
+</body></html>
